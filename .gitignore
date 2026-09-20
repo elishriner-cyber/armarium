@@ -1,0 +1,7 @@
+# Build products — the Mac app is rebuilt from source by deploy.sh
+build/Armarium
+build/Armarium.app/
+build/*.iconset/
+build/web_any_1024.png
+build/web_mask_1024.png
+.DS_Store

@@ -1,0 +1,1296 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Armarium</title>
+<meta name="description" content="A monastic library for the books you finish. Inscribe a volume, receive its colophon, and watch it take its place on the shelf.">
+<meta name="theme-color" content="#efe4cd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171310" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Armarium">
+<meta property="og:description" content="A monastic library for the books you finish.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Armarium">
+<!-- Web faces for everyone not on a Mac. The macOS names come first, so this
+     machine keeps Luminari/Iowan/Optima and the app still works offline. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================ THEME ============================ */
+:root{
+  --script:'Luminari','Cinzel','Papyrus',fantasy;
+  --serif:'Iowan Old Style','Palatino','Palatino Linotype','Hoefler Text','EB Garamond',Georgia,serif;
+  --sans:'Optima','Avenir Next','Cinzel','Helvetica Neue',sans-serif;
+
+  --vellum:#efe4cd;
+  --vellum2:#e6d8bc;
+  --parch:#f6eeda;
+  --ink:#3a2c1c;
+  --ink-soft:#6d5a41;
+  --ink-faint:#9a866a;
+  --rule:#c9b48d;
+  --rubric:#9d2f26;
+  --lapis:#2c4a7c;
+  --gold:#b8892c;
+  --gold-lt:#e0be62;
+  --gold-hi:#f6e2a4;
+  --wood:#5a3a22;
+  --wood-lt:#7a5333;
+  --wood-dk:#39220f;
+  --shadow:rgba(58,44,28,.20);
+  --panel:rgba(255,252,243,.55);
+  --stone:#efe4cd;
+}
+:root[data-theme="dark"]{
+  --vellum:#171310;
+  --vellum2:#100d0b;
+  --parch:#211b15;
+  --ink:#e6d6b6;
+  --ink-soft:#bda88a;
+  --ink-faint:#8b795f;
+  --rule:#4a3c2b;
+  --rubric:#cf5a48;
+  --lapis:#7ba0d8;
+  --gold:#d5a94a;
+  --gold-lt:#efcd76;
+  --gold-hi:#fbecc0;
+  --wood:#3a2415;
+  --wood-lt:#513320;
+  --wood-dk:#1d1108;
+  --shadow:rgba(0,0,0,.55);
+  --panel:rgba(255,240,210,.045);
+  --stone:#171310;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--serif);
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 700px at 50% -12%, rgba(216,180,110,.16), transparent 62%),
+    linear-gradient(180deg,var(--vellum),var(--vellum2));
+  background-attachment:fixed;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  font-size:15px;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+/* vellum grain */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(120,90,50,.055) 0 1px, transparent 1px),
+    radial-gradient(circle at 70% 65%, rgba(120,90,50,.045) 0 1px, transparent 1px),
+    radial-gradient(circle at 45% 85%, rgba(120,90,50,.04) 0 1px, transparent 1px);
+  background-size:37px 37px, 53px 53px, 71px 71px;
+}
+:root[data-theme="dark"] body::before{opacity:.35}
+
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:34px 22px 90px}
+
+/* ============================ HEADER ============================ */
+header{text-align:center;margin-bottom:6px;-webkit-app-region:drag;padding-top:6px}
+header *{-webkit-app-region:no-drag}
+.wordmark{
+  font-family:var(--script);font-size:44px;letter-spacing:.10em;margin:0;
+  color:var(--ink);
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+:root[data-theme="dark"] .wordmark{text-shadow:0 0 22px rgba(213,169,74,.22)}
+.wordmark .g{
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold),#8d6416);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.subtitle{font-size:11.5px;letter-spacing:.30em;text-transform:uppercase;color:var(--ink-faint);margin:2px 0 0}
+.flourish{display:block;margin:14px auto 0;width:220px;height:16px;opacity:.65}
+
+/* ============================ STAT BAR ============================ */
+.statbar{
+  display:flex;gap:0;justify-content:center;align-items:stretch;
+  margin:22px auto 8px;max-width:780px;flex-wrap:wrap;
+}
+.stat{flex:1 1 0;min-width:118px;text-align:center;padding:8px 10px;position:relative}
+.stat + .stat::before{content:'';position:absolute;left:0;top:16%;height:68%;width:1px;background:var(--rule);opacity:.6}
+.stat .v{font-family:var(--script);font-size:29px;line-height:1.05;color:var(--ink)}
+.stat .v.gilt{background:linear-gradient(180deg,var(--gold-hi),var(--gold),#8d6416);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .k{font-size:10px;letter-spacing:.20em;text-transform:uppercase;color:var(--ink-faint);margin-top:3px}
+
+/* rank ribbon */
+.rank{
+  text-align:center;margin:6px auto 4px;max-width:560px;
+}
+.rank .title{
+  display:inline-block;font-family:var(--script);font-size:17px;letter-spacing:.10em;
+  color:var(--rubric);
+}
+.rank .to{font-size:11.5px;color:var(--ink-faint);letter-spacing:.05em;margin-top:2px;font-style:italic}
+.rankbar{height:5px;background:rgba(154,134,106,.25);border-radius:3px;overflow:hidden;margin:8px auto 0;max-width:330px;border:1px solid var(--rule)}
+.rankbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-lt),var(--gold-hi));transition:width .9s cubic-bezier(.2,.9,.3,1)}
+
+/* ============================ BUTTONS ============================ */
+button{font-family:var(--serif);cursor:pointer}
+.btn{
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;
+  padding:10px 20px;border-radius:2px;
+  border:1px solid var(--rule);background:var(--panel);color:var(--ink);
+  transition:.18s;
+}
+.btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(184,137,44,.08)}
+.btn.primary{
+  border-color:var(--gold);
+  background:linear-gradient(180deg,rgba(240,214,150,.5),rgba(184,137,44,.22));
+  color:#5c4210;box-shadow:0 2px 10px rgba(140,100,30,.18), inset 0 1px 0 rgba(255,255,255,.5);
+}
+:root[data-theme="dark"] .btn.primary{color:var(--gold-hi);background:linear-gradient(180deg,rgba(184,137,44,.3),rgba(120,86,20,.18))}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.sm{padding:6px 12px;font-size:11px;letter-spacing:.1em}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-faint)}
+.btn.ghost:hover{color:var(--rubric);background:transparent}
+
+.actions{display:flex;gap:10px;justify-content:center;margin:20px 0 4px;flex-wrap:wrap}
+
+/* ============================ SECTIONS ============================ */
+section{margin-top:38px}
+h2.sec{
+  font-family:var(--script);font-size:20px;letter-spacing:.10em;margin:0 0 4px;
+  display:flex;align-items:center;gap:12px;color:var(--ink);
+}
+h2.sec::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--rule),transparent)}
+h2.sec .n{font-family:var(--sans);font-size:11px;letter-spacing:.18em;color:var(--ink-faint);text-transform:uppercase}
+.seclead{font-size:12.5px;color:var(--ink-faint);font-style:italic;margin:0 0 16px}
+
+/* ============================ SHELVES ============================ */
+.bookcase{
+  border:1px solid var(--rule);
+  border-radius:3px;
+  padding:0;
+  background:
+    linear-gradient(180deg, rgba(60,40,20,.05), rgba(60,40,20,.10));
+  box-shadow:0 6px 26px var(--shadow), inset 0 0 60px rgba(80,50,20,.06);
+  overflow:hidden;
+}
+:root[data-theme="dark"] .bookcase{background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.4))}
+.shelf{position:relative;padding:0 16px}
+.shelf-inner{
+  display:flex;align-items:flex-end;gap:2px;
+  min-height:186px;height:186px;
+  padding-bottom:0;
+  position:relative;
+}
+.plank{
+  height:13px;
+  background:
+    linear-gradient(180deg,var(--wood-lt),var(--wood) 42%,var(--wood-dk));
+  box-shadow:0 4px 12px rgba(30,18,6,.35), inset 0 1px 0 rgba(255,220,170,.16);
+  border-radius:1px;
+  position:relative;
+  margin:0 4px 22px;
+}
+.plank::after{
+  content:'';position:absolute;left:6px;right:6px;top:100%;height:16px;
+  background:linear-gradient(180deg, rgba(30,18,6,.28), transparent);
+  filter:blur(2px);
+}
+.shelf:last-of-type .plank{margin-bottom:10px}
+/* candle-glow on the shelf interior */
+.shelf::before{
+  content:'';position:absolute;left:10px;right:10px;top:0;height:186px;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 100%, rgba(216,170,80,.12), transparent 70%);
+}
+
+/* ---- BOOK SPINE ---- */
+.spine{
+  position:relative;flex:0 0 auto;
+  border-radius:2px 2px 1px 1px;
+  cursor:pointer;
+  transition:transform .22s cubic-bezier(.2,.9,.3,1), filter .22s;
+  transform-origin:bottom center;
+  box-shadow:1px 0 0 rgba(0,0,0,.22), -1px 0 0 rgba(255,255,255,.06), 0 3px 8px rgba(20,12,4,.3);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  will-change:transform;
+}
+.spine::after{ /* page-edge highlight + cloth sheen */
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.16), rgba(255,255,255,.03) 22%, rgba(0,0,0,.06) 60%, rgba(0,0,0,.28));
+  border-radius:inherit;
+}
+.spine .lbl{
+  writing-mode:vertical-rl;text-orientation:mixed;
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.055em;
+  color:rgba(255,240,205,.92);
+  text-shadow:0 1px 1px rgba(0,0,0,.55);
+  white-space:nowrap;overflow:hidden;
+  max-height:78%;
+  padding:2px 0;
+  position:relative;z-index:2;
+  transform:rotate(180deg);
+}
+.spine .lbl b{font-weight:600}
+.spine .lbl span{opacity:.72;font-size:9.5px}
+.spine .band{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold-lt),var(--gold-hi),var(--gold-lt),transparent);opacity:.8;z-index:1}
+.spine .band.t{top:11px}.spine .band.t2{top:16px}
+.spine .band.b{bottom:11px}.spine .band.b2{bottom:16px}
+.spine:hover{transform:translateY(-13px) rotate(-1.2deg);filter:brightness(1.14);z-index:5}
+.spine.settle{animation:settle .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes settle{0%{transform:translateY(-26px) rotate(-6deg)}60%{transform:translateY(0) rotate(1.5deg)}100%{transform:translateY(0) rotate(0)}}
+.spine.lean{transform:rotate(5.5deg) translateY(1px)}
+.spine.lean:hover{transform:rotate(4deg) translateY(-11px)}
+
+.bookend{
+  flex:0 0 auto;width:9px;align-self:flex-end;
+  background:linear-gradient(90deg,#8a8175,#5f574c);
+  border-radius:1px 1px 0 0;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);
+}
+.emptyshelf{
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  text-align:center;font-style:italic;color:var(--ink-faint);font-size:13px;opacity:.75;
+  pointer-events:none;
+}
+/* empty slots — the completionist tease. NB: not ".ghost"; that is a .btn modifier. */
+.slot{
+  flex:0 0 auto;width:24px;align-self:flex-end;border-radius:2px 2px 0 0;
+  border:1px dashed var(--rule);opacity:.30;
+  background:repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(154,134,106,.12) 5px, rgba(154,134,106,.12) 10px);
+}
+.shelfbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px;flex-wrap:wrap}
+.sortset{display:flex;gap:2px;flex-wrap:wrap}
+.sortset button{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  border:1px solid transparent;background:transparent;color:var(--ink-faint);padding:5px 9px;border-radius:2px;
+}
+.sortset button:hover{color:var(--ink)}
+.sortset button.on{color:var(--gold);border-color:var(--rule);background:rgba(184,137,44,.09)}
+
+/* ============================ LECTERN (reading now) ============================ */
+.lectern{display:grid;gap:12px}
+.rcard{
+  display:flex;gap:14px;align-items:center;
+  border:1px solid var(--rule);border-left:3px solid var(--lapis);
+  background:var(--panel);border-radius:2px;padding:13px 15px;
+  box-shadow:0 2px 10px var(--shadow);
+}
+.rcard .mini{flex:0 0 auto;width:26px;height:64px;border-radius:2px;box-shadow:0 2px 6px rgba(20,12,4,.35);position:relative;overflow:hidden}
+.rcard .mini::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(0,0,0,.25))}
+.rcard .body{flex:1;min-width:0}
+.rcard .t{font-size:16px;line-height:1.25}
+.rcard .a{font-size:12.5px;color:var(--ink-faint);font-style:italic}
+.rcard .prog{margin-top:8px;display:flex;align-items:center;gap:9px}
+.prog .track{flex:1;height:6px;background:rgba(154,134,106,.25);border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.prog .track i{display:block;height:100%;background:linear-gradient(90deg,var(--lapis),#6f93c9);transition:width .5s}
+.prog .pct{font-family:var(--sans);font-size:10.5px;letter-spacing:.1em;color:var(--ink-faint);min-width:74px;text-align:right}
+.rcard .ctl{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 0 auto}
+input.pageinput[type=number]{
+  width:70px;flex:0 0 auto;font-family:var(--sans);font-size:12px;text-align:center;
+  border:1px solid var(--rule);background:var(--parch);color:var(--ink);border-radius:2px;padding:5px 4px;
+}
+
+/* ============================ ILLUMINATIONS ============================ */
+.illum{display:grid;grid-template-columns:repeat(auto-fill,minmax(154px,1fr));gap:10px}
+.badge{
+  border:1px solid var(--rule);border-radius:2px;padding:11px 12px;background:var(--panel);
+  text-align:center;position:relative;overflow:hidden;transition:.2s;
+}
+.badge.locked{opacity:.44;filter:grayscale(.7)}
+.badge.unlocked{border-color:rgba(184,137,44,.65);box-shadow:0 0 0 1px rgba(184,137,44,.18) inset, 0 3px 14px rgba(160,120,40,.14)}
+.badge .g{font-size:23px;line-height:1;margin-bottom:5px;color:var(--gold);font-family:var(--script)}
+.badge .n{font-family:var(--sans);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.badge .d{font-size:11px;color:var(--ink-faint);margin-top:3px;line-height:1.35;font-style:italic}
+.badge.unlocked .n{color:var(--gold)}
+
+/* ============================ CATALOGUE ============================ */
+table.cat{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cat th{
+  font-family:var(--sans);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-faint);text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);font-weight:400;
+}
+table.cat td{padding:8px;border-bottom:1px solid rgba(201,180,141,.35);vertical-align:top}
+table.cat tr:hover td{background:rgba(184,137,44,.06)}
+table.cat .ti{font-size:14px}
+table.cat .au{color:var(--ink-faint);font-style:italic;font-size:12.5px}
+.stars{color:var(--gold);letter-spacing:.09em;white-space:nowrap;font-size:12px}
+.marg{color:var(--rubric);font-style:italic;font-size:12px;margin-top:3px;line-height:1.4}
+.num{font-family:var(--sans);font-size:11.5px;color:var(--ink-faint);white-space:nowrap}
+
+/* ============================ MODAL ============================ */
+.veil{
+  position:fixed;inset:0;z-index:100;display:none;
+  background:rgba(28,20,10,.55);backdrop-filter:blur(3px);
+  align-items:center;justify-content:center;padding:22px;overflow:auto;
+}
+.veil.open{display:flex}
+.sheet{
+  width:100%;max-width:500px;background:var(--parch);
+  border:1px solid var(--gold);border-radius:3px;
+  box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 0 0 5px rgba(184,137,44,.10);
+  padding:26px 26px 22px;position:relative;
+  animation:rise .3s cubic-bezier(.2,1,.3,1);
+}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.sheet h3{font-family:var(--script);font-size:22px;margin:0 0 3px;letter-spacing:.06em;text-align:center}
+.sheet .lead{text-align:center;font-size:12px;color:var(--ink-faint);font-style:italic;margin:0 0 18px}
+.f{display:block;margin-bottom:12px}
+.f .lk{font-family:var(--sans);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-faint);display:block;margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],select,textarea{
+  width:100%;font-family:var(--serif);font-size:14px;color:var(--ink);
+  background:rgba(255,255,255,.35);border:1px solid var(--rule);border-radius:2px;padding:8px 10px;
+}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea{background:rgba(255,240,210,.05)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px rgba(184,137,44,.15)}
+textarea{resize:vertical;min-height:56px;font-style:italic}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.rate{display:flex;gap:5px}
+.rate button{font-size:22px;background:none;border:none;color:var(--rule);padding:0 1px;line-height:1;transition:.15s}
+.rate button.on{color:var(--gold);text-shadow:0 0 10px rgba(184,137,44,.4)}
+.rate button:hover{transform:scale(1.16)}
+.sheetbtns{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.err{color:var(--rubric);font-size:12px;text-align:center;min-height:16px;font-style:italic}
+
+/* ============================ CELEBRATION ============================ */
+#cele{
+  position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(70% 60% at 50% 42%, rgba(60,40,14,.72), rgba(14,9,4,.94));
+}
+#cele.open{display:flex}
+#flakes{position:fixed;inset:0;z-index:201;pointer-events:none;display:none}
+#flakes.on{display:block}
+.colophon{
+  position:relative;z-index:202;max-width:470px;width:100%;text-align:center;
+  background:linear-gradient(180deg,#f8f0dc,#efe2c4);
+  border-radius:3px;padding:34px 34px 26px;
+  box-shadow:0 0 0 1px var(--gold), 0 0 0 7px rgba(184,137,44,.16), 0 40px 100px rgba(0,0,0,.6), 0 0 90px rgba(216,170,80,.28);
+  color:#3a2c1c;
+  animation:unfurl .7s cubic-bezier(.2,1,.3,1);
+}
+@keyframes unfurl{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+.colophon .explicit{font-family:var(--sans);font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;color:#9d2f26;margin-bottom:14px}
+.drop{
+  width:82px;height:82px;margin:0 auto 14px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #b8892c;border-radius:2px;
+  background:linear-gradient(145deg,#2c4a7c,#1b3157);
+  box-shadow:0 0 0 3px rgba(184,137,44,.2), 0 6px 20px rgba(0,0,0,.35);
+}
+.drop span{
+  font-family:var(--script);font-size:52px;line-height:1;
+  background:linear-gradient(180deg,#fbeec2,#d9ad48 55%,#8d6416);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));
+}
+.colophon .ct{font-family:var(--script);font-size:25px;line-height:1.25;margin:0 0 4px;letter-spacing:.03em}
+.colophon .ca{font-style:italic;color:#6d5a41;font-size:14px;margin-bottom:14px}
+.colophon .cline{height:1px;margin:14px 0;background:linear-gradient(90deg,transparent,#c9a35c,transparent)}
+.colophon .cmeta{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#8b7550}
+.colophon .cbig{font-family:var(--script);font-size:19px;color:#9d2f26;margin:8px 0 2px;letter-spacing:.04em}
+.colophon .cverse{font-style:italic;color:#6d5a41;font-size:13px;margin-top:12px;line-height:1.5}
+.newrank{
+  margin-top:16px;padding:12px;border:1px solid #b8892c;border-radius:2px;
+  background:linear-gradient(180deg,rgba(240,214,150,.5),rgba(184,137,44,.14));
+}
+.newrank .k{font-family:var(--sans);font-size:9.5px;letter-spacing:.3em;text-transform:uppercase;color:#8b7550}
+.newrank .v{font-family:var(--script);font-size:21px;color:#8d6416;margin-top:2px}
+.newbadges{margin-top:14px;display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.newbadges div{
+  font-family:var(--sans);font-size:10px;letter-spacing:.13em;text-transform:uppercase;
+  border:1px solid #b8892c;color:#8d6416;padding:5px 10px;border-radius:2px;background:rgba(184,137,44,.1);
+}
+.colophon .place{margin-top:22px}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:var(--parch);border:1px solid var(--gold);color:var(--ink);
+  padding:10px 18px;border-radius:2px;font-size:13px;z-index:300;
+  box-shadow:0 8px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.3s;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* footer */
+footer{text-align:center;margin-top:46px;color:var(--ink-faint);font-size:11.5px;font-style:italic}
+footer .m{font-family:var(--script);font-size:14px;letter-spacing:.06em;color:var(--ink-soft);font-style:normal}
+.setrow{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+@media (max-width:640px){
+  .row2,.row3{grid-template-columns:1fr}
+  .wordmark{font-size:34px}
+  .stat{min-width:96px}
+}
+
+/* ---------------- phones ---------------- */
+@media (max-width:560px){
+  body{font-size:15px}
+  .wrap{padding:24px 16px 70px}
+  .wordmark{font-size:31px;letter-spacing:.06em}
+  .subtitle{font-size:10px;letter-spacing:.20em}
+  .flourish{width:170px}
+
+  /* five stats read better as a 3+2 grid than a squeezed row */
+  .statbar{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 0;margin-top:18px}
+  .stat{min-width:0;padding:7px 4px}
+  .stat .v{font-size:23px}
+  .stat .k{font-size:8.5px;letter-spacing:.12em}
+  .stat + .stat::before{display:none}
+
+  .actions{gap:8px}
+  .actions .btn{flex:1 1 100%;padding:12px 14px;font-size:12px}
+
+  section{margin-top:30px}
+  h2.sec{font-size:18px}
+
+  /* the lectern card stacks: cover + text, then the controls in a row */
+  .rcard{flex-wrap:wrap;gap:11px;padding:12px}
+  .rcard .body{flex:1 1 60%;min-width:0}
+  .rcard .ctl{flex:1 1 100%;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px}
+  .prog .pct{min-width:0;font-size:10px}
+
+  .shelfbar{gap:6px}
+  .sortset{justify-content:center;width:100%}
+  .sortset button{font-size:9.5px;letter-spacing:.08em;padding:4px 6px}
+  .shelf{padding:0 8px}
+  .shelf::before{left:4px;right:4px}
+  .bookcase{border-radius:2px}
+
+  .illum{grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:7px}
+  .badge{padding:9px 8px}
+  .badge .g{font-size:20px}
+  .badge .n{font-size:10px;letter-spacing:.06em}
+  .badge .d{font-size:10px}
+
+  /* the catalogue becomes cards — a 6-column table cannot survive 375px */
+  table.cat thead{display:none}
+  table.cat, table.cat tbody, table.cat tr, table.cat td{display:block;width:100%}
+  table.cat tr{border-bottom:1px solid var(--rule);padding:11px 0}
+  table.cat tr:hover td{background:none}
+  table.cat td{border:none;padding:0}
+  table.cat td:nth-child(2),
+  table.cat td:nth-child(3),
+  table.cat td:nth-child(4),
+  table.cat td:nth-child(5){display:inline-block;width:auto;margin:5px 12px 0 0}
+  table.cat td:last-child{margin-top:4px}
+  table.cat td:last-child .btn{padding:4px 0}
+
+  .sheet{padding:20px 18px 18px;max-width:none}
+  .sheet h3{font-size:20px}
+  .veil{padding:14px}
+  .colophon{padding:26px 20px 20px}
+  .colophon .ct{font-size:21px}
+  .drop{width:70px;height:70px}
+  .drop span{font-size:44px}
+  .setrow{gap:4px}
+  .setrow .btn{font-size:10px;padding:6px 8px}
+  footer .m{font-size:13px}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1 class="wordmark">Arm<span class="g">a</span>rium</h1>
+    <p class="subtitle">Liber Lectorum · The Book of Books Read</p>
+    <svg class="flourish" viewBox="0 0 220 16" fill="none">
+      <path d="M2 8h74M144 8h74" stroke="currentColor" stroke-width="1" opacity=".5"/>
+      <path d="M110 2c-7 3-11 4-16 6 5 2 9 3 16 6 7-3 11-4 16-6-5-2-9-3-16-6z" fill="currentColor" opacity=".55"/>
+      <circle cx="84" cy="8" r="2" fill="currentColor" opacity=".45"/>
+      <circle cx="136" cy="8" r="2" fill="currentColor" opacity=".45"/>
+    </svg>
+  </header>
+
+  <div class="rank" id="rank"></div>
+  <div class="statbar" id="stats"></div>
+
+  <div class="actions">
+    <button class="btn primary" onclick="openFinish()">✦ Inscribe a Finished Volume</button>
+    <button class="btn" onclick="openStart()">Begin a Volume</button>
+  </div>
+
+  <section>
+    <h2 class="sec">Upon the Lectern <span class="n" id="lecternN"></span></h2>
+    <p class="seclead">What lies open before you.</p>
+    <div class="lectern" id="lectern"></div>
+  </section>
+
+  <section>
+    <h2 class="sec">The Shelves <span class="n" id="shelfN"></span></h2>
+    <div class="shelfbar">
+      <p class="seclead" style="margin:0">Every volume finished, standing in its place.</p>
+      <div class="sortset" id="sortset"></div>
+    </div>
+    <div class="bookcase" id="bookcase"></div>
+  </section>
+
+  <section>
+    <h2 class="sec">Illuminations <span class="n" id="illumN"></span></h2>
+    <p class="seclead">Marks of the diligent reader, earned and kept.</p>
+    <div class="illum" id="illum"></div>
+  </section>
+
+  <section>
+    <h2 class="sec">The Catalogue <span class="n" id="catN"></span></h2>
+    <p class="seclead">The register of the armarium, newest first.</p>
+    <div id="catalogue"></div>
+  </section>
+
+  <footer>
+    <div class="m" id="motto"></div>
+    <div class="setrow">
+      <button class="btn sm ghost" onclick="toggleTheme()">Candlelight</button>
+      <button class="btn sm ghost" onclick="toggleSound()" id="sndBtn"></button>
+      <button class="btn sm ghost" onclick="openGoal()">Yearly Rule</button>
+      <button class="btn sm ghost" onclick="openRemind()" id="remBtn">Reading Hour</button>
+      <button class="btn sm ghost" onclick="doExport()">Export</button>
+      <button class="btn sm ghost" onclick="doImport()">Import</button>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ ADD / FINISH SHEET ============ -->
+<div class="veil" id="veil" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet">
+    <h3 id="shTitle">Inscribe a Volume</h3>
+    <p class="lead" id="shLead">Let it be written and set upon the shelf.</p>
+    <input type="hidden" id="fId">
+    <label class="f"><span class="lk">Title</span><input type="text" id="fTitle" autocomplete="off"></label>
+    <label class="f"><span class="lk">Author</span><input type="text" id="fAuthor" autocomplete="off"></label>
+    <div class="row3">
+      <label class="f"><span class="lk">Leaves</span><input type="number" id="fPages" min="1" max="20000" placeholder="pages"></label>
+      <label class="f"><span class="lk">Kind</span><select id="fGenre"></select></label>
+      <label class="f" id="wrapFinished"><span class="lk">Finished</span><input type="date" id="fFinished"></label>
+    </div>
+    <label class="f" id="wrapStarted"><span class="lk">Begun</span><input type="date" id="fStarted"></label>
+    <!-- a div, not a label: a label forwards stray clicks to its first button (star one) -->
+    <div class="f" id="wrapRate"><span class="lk">Esteem</span><div class="rate" id="fRate"></div></div>
+    <label class="f" id="wrapNote"><span class="lk">Marginalia — a line worth keeping</span><textarea id="fNote" placeholder="A sentence, a thought, a verdict…"></textarea></label>
+    <div class="err" id="fErr"></div>
+    <div class="sheetbtns">
+      <button class="btn ghost" id="delBtn" onclick="deleteEntry()" style="margin-right:auto;display:none">Remove</button>
+      <button class="btn" onclick="closeSheet()">Cancel</button>
+      <button class="btn primary" id="saveBtn" onclick="saveSheet()">Inscribe</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GOAL SHEET ============ -->
+<div class="veil" id="goalVeil" onclick="if(event.target===this)closeGoal()">
+  <div class="sheet" style="max-width:400px">
+    <h3>The Yearly Rule</h3>
+    <p class="lead">How many volumes shall this year hold?</p>
+    <label class="f"><span class="lk">Volumes this year</span><input type="number" id="gVal" min="1" max="500"></label>
+    <div class="sheetbtns">
+      <button class="btn" onclick="closeGoal()">Cancel</button>
+      <button class="btn primary" onclick="saveGoal()">Set the Rule</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ READING HOUR SHEET ============ -->
+<div class="veil" id="remVeil" onclick="if(event.target===this)closeRemind()">
+  <div class="sheet" style="max-width:400px">
+    <h3>The Reading Hour</h3>
+    <p class="lead">A daily bell, to call you back to the lectern.</p>
+    <label class="f"><span class="lk">Ring each day at</span><input type="time" id="rTime"></label>
+    <label class="f" style="display:flex;align-items:center;gap:9px">
+      <input type="checkbox" id="rOn" style="width:auto">
+      <span style="font-size:13.5px">Sound the bell</span>
+    </label>
+    <div class="err" id="rErr"></div>
+    <div class="sheetbtns">
+      <button class="btn" onclick="closeRemind()">Cancel</button>
+      <button class="btn primary" onclick="saveRemind()">Set</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CELEBRATION ============ -->
+<canvas id="flakes"></canvas>
+<div id="cele">
+  <div class="colophon" id="colophon"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ==========================================================================
+   ARMARIUM — a monastic library for finished books
+   ========================================================================== */
+const KEY='armarium.v1';
+const GENRES=['Scripture & Theology','Philosophy','History','Classics','Fiction','Poetry','Science','Biography','Politics & Society','Craft & Reference','Other'];
+
+const MOTTOES=[
+  'Lege, lege, relege — Read, read, read again.',
+  'Claustrum sine armario est castrum sine armamentario.',
+  'Nulla dies sine linea — No day without a line.',
+  'Verba volant, scripta manent.',
+  'Qui scribit, bis legit — He who writes, reads twice.',
+  'Ora et lege.',
+  'Tolle, lege — Take up and read.',
+  'Liber est hortus — A book is a garden.',
+  'Festina lente — Make haste slowly.',
+  'Soli Deo gloria.'
+];
+
+const RANKS=[
+  {n:0,  t:'Postulant',              d:'One who asks to enter.'},
+  {n:1,  t:'Novice of the Armarium', d:'The first volume shelved.'},
+  {n:3,  t:'Oblate Reader',          d:'Given over to the work.'},
+  {n:6,  t:'Lector',                 d:'One who reads aloud to the house.'},
+  {n:12, t:'Scribe',                 d:'The hand grows steady.'},
+  {n:20, t:'Copyist',                d:'Volume upon volume.'},
+  {n:32, t:'Rubricator',             d:'Marker of what matters.'},
+  {n:50, t:'Illuminator',            d:'Gold laid upon the page.'},
+  {n:75, t:'Librarius',              d:'Keeper of many books.'},
+  {n:100,t:'Armarius',               d:'Master of the book-chest.'},
+  {n:150,t:'Magister Bibliothecae',  d:'Master of the library.'},
+  {n:250,t:'Doctor Universalis',     d:'There is little left unread.'}
+];
+
+const CLOSINGS=[
+  'Explicit. Deo gratias.',
+  'Here ends the reading. Let another begin.',
+  'The hand rests; the shelf grows.',
+  'Finis coronat opus — the end crowns the work.',
+  'One more light set in the armarium.',
+  'Written, read, and remembered.'
+];
+
+/* ---------- state ---------- */
+let S=load();
+function load(){
+  try{
+    const r=JSON.parse(localStorage.getItem(KEY));
+    if(r&&Array.isArray(r.books))return migrate(r);
+  }catch(e){}
+  return {books:[],goal:24,theme:'light',sound:true,sort:'finished',remind:{on:false,hour:21,minute:0},v:1};
+}
+function migrate(r){
+  r.goal=r.goal||24; r.theme=r.theme||'light';
+  r.sound=r.sound!==false; r.sort=r.sort||'finished';
+  r.remind=r.remind||{on:false,hour:21,minute:0};
+  r.books.forEach(b=>{ if(!b.id)b.id=uid(); if(!b.status)b.status='read'; });
+  return r;
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function parseD(s){ if(!s)return null; const p=s.split('-'); return new Date(+p[0],+p[1]-1,+p[2]); }
+function fmtD(s){ const d=parseD(s); if(!d)return '—';
+  return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
+function hash(str){ let h=2166136261; for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);} return (h>>>0); }
+
+const done=()=>S.books.filter(b=>b.status==='read');
+const reading=()=>S.books.filter(b=>b.status==='reading');
+const leaves=()=>done().reduce((a,b)=>a+(+b.pages||0),0);
+
+/* ---------- spine look ---------- */
+const CLOTHS=[
+  ['#6d2320','#8d3a33'],['#1f3a2c','#31543f'],['#22355c','#35507f'],['#6a4a12','#8d6620'],
+  ['#4a2450','#67376d'],['#153a55','#215272'],['#123f42','#1e5b5e'],['#4d3320','#6b4a30'],
+  ['#33402a','#4a5a3c'],['#5d1f33','#7d3450'],['#7a6238','#9b8054'],['#232733','#3a4051'],
+  ['#5b3a18','#7d5527'],['#2f2a44','#453e60']
+];
+function look(b){
+  const h=hash((b.title||'')+'|'+(b.author||''));
+  const c=CLOTHS[h%CLOTHS.length];
+  const pages=Math.max(40,Math.min(1400,+b.pages||260));
+  const w=Math.round(15+Math.pow(pages/1400,.62)*34);        // 15–49px
+  const ht=Math.round(120+((h>>7)%34)+Math.min(30,pages/40)); // 120–184px
+  const gilt=(h>>13)%3===0;
+  const bands=(h>>17)%4;
+  return {c1:c[0],c2:c[1],w,h:Math.min(ht,180),gilt,bands,lean:(h>>21)%13===0};
+}
+
+/* ---------- ranks ---------- */
+function rankFor(n){ let r=RANKS[0],nx=null;
+  for(let i=0;i<RANKS.length;i++){ if(n>=RANKS[i].n){r=RANKS[i]; nx=RANKS[i+1]||null;} }
+  return {cur:r,next:nx}; }
+
+/* ---------- illuminations ---------- */
+const BADGES=[
+  {id:'incipit', g:'I', n:'Incipit',        d:'Shelve your first volume.',        f:s=>s.n>=1},
+  {id:'five',    g:'V', n:'A Small Hand',   d:'Five volumes shelved.',            f:s=>s.n>=5},
+  {id:'ten',     g:'X', n:'The Fair Shelf', d:'Ten volumes shelved.',             f:s=>s.n>=10},
+  {id:'xxv',     g:'XXV',n:'The Armarium',  d:'Twenty-five volumes shelved.',     f:s=>s.n>=25},
+  {id:'l',       g:'L', n:'The Great Library',d:'Fifty volumes shelved.',         f:s=>s.n>=50},
+  {id:'c',       g:'C', n:'Centenary',      d:'One hundred volumes shelved.',     f:s=>s.n>=100},
+  {id:'k1',      g:'❧', n:'A Thousand Leaves',d:'1,000 pages read.',              f:s=>s.leaves>=1000},
+  {id:'k10',     g:'❦', n:'Ten Thousand Leaves',d:'10,000 pages read.',           f:s=>s.leaves>=10000},
+  {id:'k25',     g:'✤', n:'The Deep Well',  d:'25,000 pages read.',               f:s=>s.leaves>=25000},
+  {id:'vigil',   g:'†', n:'The Long Vigil', d:'Finish a volume over 600 pages.',  f:s=>s.longest>=600},
+  {id:'tome',    g:'‡', n:'The Great Tome', d:'Finish a volume over 1,000 pages.',f:s=>s.longest>=1000},
+  {id:'swift',   g:'⚡', n:'Devoured',       d:'Finish a book within 3 days of beginning it.', f:s=>s.swift},
+  {id:'month3',  g:'☾', n:'A Fruitful Moon',d:'Three volumes in one calendar month.', f:s=>s.bestMonth>=3},
+  {id:'month5',  g:'☀', n:'Harvest',        d:'Five volumes in one calendar month.',  f:s=>s.bestMonth>=5},
+  {id:'genres5', g:'✦', n:'Catholic Taste', d:'Read across five kinds of book.',  f:s=>s.genres>=5},
+  {id:'genresAll',g:'✺',n:'The Whole Round',d:'Read across every kind of book.',  f:s=>s.genres>=GENRES.length},
+  {id:'marg10',  g:'✍', n:'Marginalia',     d:'Leave notes on ten volumes.',      f:s=>s.noted>=10},
+  {id:'beloved', g:'♥', n:'Beloved',        d:'Give five volumes the full five stars.', f:s=>s.fives>=5},
+  {id:'streak3', g:'⛓', n:'Unbroken',       d:'Finish a book in three consecutive months.', f:s=>s.monthRun>=3},
+  {id:'streak6', g:'⛰', n:'The Long Rule',  d:'Finish a book in six consecutive months.',   f:s=>s.monthRun>=6},
+  {id:'rule',    g:'✚', n:'The Yearly Rule',d:'Meet your yearly rule.',           f:s=>s.goalMet},
+  {id:'sacra',   g:'☩', n:'Lectio Divina',  d:'Finish five works of Scripture or theology.', f:s=>s.sacra>=5}
+];
+
+function metrics(){
+  const D=done();
+  const byMonth={};
+  D.forEach(b=>{ if(b.finished){const k=b.finished.slice(0,7); byMonth[k]=(byMonth[k]||0)+1;} });
+  const keys=Object.keys(byMonth).sort();
+  let bestMonth=0; keys.forEach(k=>bestMonth=Math.max(bestMonth,byMonth[k]));
+  // consecutive-month run
+  let monthRun=0,run=0,prev=null;
+  keys.forEach(k=>{
+    const [y,m]=k.split('-').map(Number);
+    if(prev && ((y*12+m)-(prev)===1)) run++; else run=1;
+    prev=y*12+m; monthRun=Math.max(monthRun,run);
+  });
+  let swift=false;
+  D.forEach(b=>{ if(b.started&&b.finished){
+    const d=(parseD(b.finished)-parseD(b.started))/86400000;
+    if(d>=0&&d<=3&&(+b.pages||0)>=120) swift=true; } });
+  const yr=new Date().getFullYear();
+  const thisYear=D.filter(b=>b.finished&&+b.finished.slice(0,4)===yr).length;
+  return {
+    n:D.length, leaves:leaves(),
+    longest:D.reduce((a,b)=>Math.max(a,+b.pages||0),0),
+    genres:new Set(D.map(b=>b.genre).filter(Boolean)).size,
+    noted:D.filter(b=>b.note&&b.note.trim()).length,
+    fives:D.filter(b=>+b.rating===5).length,
+    sacra:D.filter(b=>b.genre==='Scripture & Theology').length,
+    bestMonth, monthRun, swift, thisYear,
+    goalMet:thisYear>=(S.goal||24)
+  };
+}
+function earned(){ const m=metrics(); return BADGES.filter(b=>{try{return b.f(m)}catch(e){return false}}).map(b=>b.id); }
+
+/* ==========================================================================
+   RENDER
+   ========================================================================== */
+function renderAll(){
+  document.documentElement.setAttribute('data-theme',S.theme==='dark'?'dark':'light');
+  $('sndBtn').textContent = S.sound?'Chime on':'Chime off';
+  // the bell is a native notification; on the web it would be a dead button
+  const r=S.remind;
+  $('remBtn').style.display = NATIVE ? '' : 'none';
+  $('remBtn').textContent = (r&&r.on)
+    ? 'Bell '+String(r.hour).padStart(2,'0')+':'+String(r.minute).padStart(2,'0')
+    : 'Reading Hour';
+  renderStats(); renderLectern(); renderShelves(); renderIllum(); renderCat();
+  $('motto').textContent=MOTTOES[new Date().getDate()%MOTTOES.length];
+}
+
+function renderStats(){
+  const m=metrics();
+  const {cur,next}=rankFor(m.n);
+  $('rank').innerHTML=
+    `<div class="title">${esc(cur.t)}</div>`+
+    (next?`<div class="to">${next.n-m.n} more volume${next.n-m.n===1?'':'s'} to ${esc(next.t)}</div>
+      <div class="rankbar"><i style="width:${Math.max(2,Math.round(((m.n-cur.n)/Math.max(1,next.n-cur.n))*100))}%"></i></div>`
+     :`<div class="to">${esc(cur.d)}</div>`);
+
+  const yr=new Date().getFullYear();
+  const pct=Math.min(100,Math.round(m.thisYear/Math.max(1,S.goal)*100));
+  $('stats').innerHTML=[
+    ['gilt',m.n,'Volumes'],
+    ['',m.leaves.toLocaleString(),'Leaves'],
+    ['',m.thisYear+' / '+S.goal,yr+' Rule ('+pct+'%)'],
+    ['',earned().length+' / '+BADGES.length,'Illuminations'],
+    ['',reading().length,'On the Lectern']
+  ].map(s=>`<div class="stat"><div class="v ${s[0]}">${esc(s[1])}</div><div class="k">${esc(s[2])}</div></div>`).join('');
+}
+
+function renderLectern(){
+  const R=reading();
+  $('lecternN').textContent=R.length?R.length+' open':'';
+  if(!R.length){
+    $('lectern').innerHTML=`<div style="border:1px dashed var(--rule);border-radius:2px;padding:22px;text-align:center;color:var(--ink-faint);font-style:italic">
+      The lectern is bare. <button class="btn sm" style="margin-left:8px" onclick="openStart()">Begin a volume</button></div>`;
+    return;
+  }
+  $('lectern').innerHTML=R.map(b=>{
+    const L=look(b), p=+b.pages||0, at=Math.min(p,+b.page||0);
+    const pct=p?Math.round(at/p*100):0;
+    return `<div class="rcard">
+      <div class="mini" style="background:linear-gradient(160deg,${L.c2},${L.c1})"></div>
+      <div class="body">
+        <div class="t">${esc(b.title)}</div>
+        <div class="a">${esc(b.author||'—')}${b.started?' · begun '+esc(fmtD(b.started)):''}</div>
+        <div class="prog">
+          <div class="track"><i style="width:${pct}%"></i></div>
+          <div class="pct">${at} / ${p||'?'} · ${pct}%</div>
+        </div>
+      </div>
+      <div class="ctl">
+        <input class="pageinput" type="number" min="0" value="${at}" title="page you are on"
+               onchange="setPage('${b.id}',this.value)">
+        <button class="btn sm primary" onclick="finishReading('${b.id}')">Finish</button>
+        <button class="btn sm ghost" onclick="editEntry('${b.id}')">Edit</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+const SORTS=[['finished','By date shelved'],['title','By title'],['author','By author'],['pages','By thickness'],['hue','By hue'],['rating','By esteem']];
+function sortedBooks(){
+  const D=done().slice();
+  const s=S.sort;
+  if(s==='title')D.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
+  else if(s==='author')D.sort((a,b)=>(a.author||'~').localeCompare(b.author||'~')||(a.title||'').localeCompare(b.title||''));
+  else if(s==='pages')D.sort((a,b)=>(+a.pages||0)-(+b.pages||0));
+  else if(s==='hue')D.sort((a,b)=>CLOTHS.indexOf(CLOTHS[hash((a.title||'')+'|'+(a.author||''))%CLOTHS.length])-CLOTHS.indexOf(CLOTHS[hash((b.title||'')+'|'+(b.author||''))%CLOTHS.length]));
+  else if(s==='rating')D.sort((a,b)=>(+b.rating||0)-(+a.rating||0));
+  else D.sort((a,b)=>(a.finished||'').localeCompare(b.finished||'')||(a.added||'').localeCompare(b.added||''));
+  return D;
+}
+
+const SHELF_W=760; // nominal px per shelf row
+function renderShelves(){
+  const D=sortedBooks();
+  $('shelfN').textContent=D.length?D.length+' volume'+(D.length===1?'':'s'):'';
+  $('sortset').innerHTML=SORTS.map(s=>`<button class="${S.sort===s[0]?'on':''}" onclick="setSort('${s[0]}')">${s[1]}</button>`).join('');
+
+  // pack into rows
+  const rows=[]; let cur=[],w=0;
+  // shelf padding + the two bookends; both shrink on phones (see the 560px block)
+  const chrome=innerWidth<=560?38:64;
+  const avail=Math.max(190,(document.querySelector('.bookcase')?.clientWidth||860)-chrome);
+  D.forEach(b=>{
+    const L=look(b);
+    if(w+L.w+2>avail && cur.length){rows.push(cur);cur=[];w=0;}
+    cur.push(b); w+=L.w+2;
+  });
+  if(cur.length||!rows.length)rows.push(cur);
+  // always show one empty tail row to tease the next volumes
+  if(rows[rows.length-1].length)rows.push([]);
+
+  $('bookcase').innerHTML=rows.map((row,ri)=>{
+    let inner;
+    if(!row.length){
+      const slots=Math.floor(avail/34);
+      inner=`<div class="emptyshelf">${ri===0?'The shelves stand empty. Inscribe your first volume.':'Room for what comes next.'}</div>`+
+            Array.from({length:slots},()=>`<div class="slot" style="height:${110+Math.round(Math.random()*50)}px"></div>`).join('');
+    }else{
+      inner='<div class="bookend"></div>'+row.map(b=>spineHTML(b)).join('')+'<div class="bookend"></div>';
+    }
+    return `<div class="shelf"><div class="shelf-inner">${inner}</div><div class="plank"></div></div>`;
+  }).join('');
+  fitSpineLabels();
+}
+
+function spineHTML(b){
+  const L=look(b);
+  const a=(b.author||'').split(' ').slice(-1)[0]||'';
+  const showA=L.w>=26&&a;
+  const bands=L.bands>=2?`<div class="band t"></div><div class="band t2"></div><div class="band b"></div><div class="band b2"></div>`
+             :L.bands===1?`<div class="band t"></div><div class="band b"></div>`:'';
+  // the label text is fitted after layout — see fitSpineLabels
+  return `<div class="spine${L.lean?' lean':''}" data-id="${b.id}" tabindex="0"
+      title="${esc(b.title)}${b.author?' — '+esc(b.author):''}${b.pages?' · '+b.pages+'pp':''}${b.finished?' · '+esc(fmtD(b.finished)):''}"
+      style="width:${L.w}px;height:${L.h}px;background:linear-gradient(100deg,${L.c1},${L.c2} 46%,${L.c1})"
+      onclick="editEntry('${b.id}')">
+      ${bands}
+      <div class="lbl" data-t="${esc(b.title||'')}" data-a="${showA?esc(a):''}"
+           style="${L.gilt?'color:#f0d79a':''}"></div>
+    </div>`;
+}
+
+/* How much of a title a spine can carry depends on the face the reader actually
+   has (Optima here, Cinzel almost everywhere else), so it has to be measured
+   rather than guessed. Shed the author first, then ellipsize the title. */
+function fitSpineLabels(){
+  document.querySelectorAll('.spine .lbl').forEach(l=>{
+    const t=l.dataset.t||'', a=l.dataset.a||'';
+    const set=(title,author)=>{
+      l.innerHTML='<b>'+esc(title)+'</b>'+(author?' <span>· '+esc(author)+'</span>':'');
+    };
+    const fits=()=>l.scrollHeight<=l.clientHeight+1;
+    set(t,a);  if(fits())return;
+    set(t,'');  if(fits())return;
+    let lo=1,hi=t.length;
+    while(lo<hi){
+      const mid=Math.ceil((lo+hi)/2);
+      set(t.slice(0,mid).replace(/[\s,:;.–-]+$/,'')+'…','');
+      if(fits())lo=mid; else hi=mid-1;
+    }
+    set(t.slice(0,lo).replace(/[\s,:;.–-]+$/,'')+'…','');
+  });
+}
+
+function renderIllum(){
+  const got=earned();
+  $('illumN').textContent=got.length+' / '+BADGES.length;
+  $('illum').innerHTML=BADGES.map(b=>{
+    const on=got.includes(b.id);
+    return `<div class="badge ${on?'unlocked':'locked'}">
+      <div class="g">${b.g}</div><div class="n">${esc(b.n)}</div><div class="d">${esc(b.d)}</div></div>`;
+  }).join('');
+}
+
+function renderCat(){
+  const D=done().slice().sort((a,b)=>(b.finished||'').localeCompare(a.finished||''));
+  $('catN').textContent=D.length?D.length+' entries':'';
+  if(!D.length){ $('catalogue').innerHTML='<p style="color:var(--ink-faint);font-style:italic">Nothing recorded yet.</p>'; return; }
+  $('catalogue').innerHTML=`<table class="cat"><thead><tr>
+      <th>Volume</th><th>Kind</th><th>Leaves</th><th>Finished</th><th>Esteem</th><th></th>
+    </tr></thead><tbody>`+D.map(b=>`<tr>
+      <td><div class="ti">${esc(b.title)}</div><div class="au">${esc(b.author||'—')}</div>
+        ${b.note?`<div class="marg">“${esc(b.note)}”</div>`:''}</td>
+      <td class="num">${esc(b.genre||'—')}</td>
+      <td class="num">${b.pages?(+b.pages).toLocaleString():'—'}</td>
+      <td class="num">${esc(fmtD(b.finished))}</td>
+      <td class="stars">${b.rating?'★'.repeat(+b.rating)+'<span style="opacity:.25">'+'★'.repeat(5-+b.rating)+'</span>':'—'}</td>
+      <td><button class="btn sm ghost" onclick="editEntry('${b.id}')">Edit</button></td>
+    </tr>`).join('')+'</tbody></table>';
+}
+
+function setSort(s){ S.sort=s; save(); renderShelves(); }
+
+/* ==========================================================================
+   SHEET (add / edit)
+   ========================================================================== */
+let mode='finish', editId=null, rating=0;
+function fillGenres(){ $('fGenre').innerHTML=GENRES.map(g=>`<option>${esc(g)}</option>`).join(''); }
+function drawRate(){ $('fRate').innerHTML=[1,2,3,4,5].map(i=>`<button class="${i<=rating?'on':''}" onclick="rating=${i===rating?0:i};drawRate()">★</button>`).join(''); }
+
+function openSheet(){ $('fErr').textContent=''; $('veil').classList.add('open'); setTimeout(()=>$('fTitle').focus(),60); }
+function closeSheet(){
+  $('veil').classList.remove('open');
+  $('saveBtn').setAttribute('onclick','saveSheet()'); // undo any finish-flow rebinding
+}
+
+function resetForm(){
+  editId=null; rating=0;
+  ['fTitle','fAuthor','fPages','fNote'].forEach(i=>$(i).value='');
+  $('fGenre').selectedIndex=4; $('fFinished').value=today(); $('fStarted').value='';
+  drawRate(); $('delBtn').style.display='none';
+}
+function openFinish(){
+  mode='finish'; resetForm();
+  $('shTitle').textContent='Inscribe a Volume';
+  $('shLead').textContent='Let it be written, and set upon the shelf.';
+  $('saveBtn').textContent='Inscribe';
+  showFields(true); openSheet();
+}
+function openStart(){
+  mode='start'; resetForm();
+  $('shTitle').textContent='Begin a Volume';
+  $('shLead').textContent='Place it upon the lectern.';
+  $('saveBtn').textContent='Begin';
+  $('fStarted').value=today();
+  showFields(false); openSheet();
+}
+function showFields(finished){
+  $('wrapFinished').style.display=finished?'':'none';
+  $('wrapRate').style.display=finished?'':'none';
+  $('wrapNote').style.display=finished?'':'none';
+}
+function editEntry(id){
+  const b=S.books.find(x=>x.id===id); if(!b)return;
+  mode='edit'; editId=id; rating=+b.rating||0;
+  $('fTitle').value=b.title||''; $('fAuthor').value=b.author||'';
+  $('fPages').value=b.pages||''; $('fNote').value=b.note||'';
+  $('fGenre').value=GENRES.includes(b.genre)?b.genre:'Other';
+  $('fFinished').value=b.finished||''; $('fStarted').value=b.started||'';
+  showFields(b.status==='read');
+  $('shTitle').textContent=b.status==='read'?'Amend the Entry':'Volume in Progress';
+  $('shLead').textContent=b.status==='read'?'Correct the record.':'Still open upon the lectern.';
+  $('saveBtn').textContent='Save';
+  $('delBtn').style.display='';
+  drawRate(); openSheet();
+}
+function deleteEntry(){
+  if(!editId)return;
+  const b=S.books.find(x=>x.id===editId);
+  if(!confirm('Remove “'+(b?b.title:'this volume')+'” from the armarium?'))return;
+  S.books=S.books.filter(x=>x.id!==editId); save(); closeSheet(); renderAll(); toast('Removed from the record.');
+}
+
+function saveSheet(){
+  const title=$('fTitle').value.trim();
+  if(!title){ $('fErr').textContent='A volume needs a title.'; return; }
+  const data={
+    title, author:$('fAuthor').value.trim(),
+    pages:$('fPages').value?Math.max(1,parseInt($('fPages').value,10)):null,
+    genre:$('fGenre').value, note:$('fNote').value.trim(), rating:rating||null,
+    started:$('fStarted').value||null, finished:$('fFinished').value||null
+  };
+  if(mode==='edit'){
+    const b=S.books.find(x=>x.id===editId);
+    const wasReading=b.status==='reading';
+    Object.assign(b,data);
+    if(wasReading){ b.finished=null; b.rating=null; }
+    save(); closeSheet(); renderAll(); toast('Record amended.');
+    return;
+  }
+  if(mode==='start'){
+    S.books.push({id:uid(),status:'reading',page:0,added:new Date().toISOString(),...data,finished:null,rating:null,note:''});
+    save(); closeSheet(); renderAll(); toast('Placed upon the lectern.');
+    return;
+  }
+  // FINISH — the ceremony
+  const before={rank:rankFor(done().length).cur.t, badges:earned()};
+  const b={id:uid(),status:'read',added:new Date().toISOString(),page:data.pages,...data};
+  if(!b.finished)b.finished=today();
+  S.books.push(b); save();
+  closeSheet();
+  renderAll();
+  celebrate(b,before);
+}
+
+function setPage(id,v){
+  const b=S.books.find(x=>x.id===id); if(!b)return;
+  b.page=Math.max(0,parseInt(v,10)||0);
+  if(b.pages&&b.page>=b.pages){ save(); finishReading(id); return; }
+  save(); renderLectern();
+}
+function finishReading(id){
+  const b=S.books.find(x=>x.id===id); if(!b)return;
+  mode='edit'; editId=id;
+  // open the finish sheet prefilled, but as a completion
+  rating=0;
+  $('fTitle').value=b.title||''; $('fAuthor').value=b.author||'';
+  $('fPages').value=b.pages||''; $('fNote').value='';
+  $('fGenre').value=GENRES.includes(b.genre)?b.genre:'Other';
+  $('fStarted').value=b.started||''; $('fFinished').value=today();
+  showFields(true); drawRate(); $('delBtn').style.display='';
+  $('shTitle').textContent='Explicit';
+  $('shLead').textContent='Here ends the reading. Set it down for the record.';
+  $('saveBtn').textContent='Finish & Shelve';
+  $('saveBtn').setAttribute('onclick','completeReading()');
+  openSheet();
+}
+function completeReading(){
+  const b=S.books.find(x=>x.id===editId);
+  $('saveBtn').setAttribute('onclick','saveSheet()');
+  if(!b)return closeSheet();
+  const title=$('fTitle').value.trim();
+  if(!title){ $('fErr').textContent='A volume needs a title.'; return; }
+  const before={rank:rankFor(done().length).cur.t, badges:earned()};
+  Object.assign(b,{
+    status:'read', title, author:$('fAuthor').value.trim(),
+    pages:$('fPages').value?Math.max(1,parseInt($('fPages').value,10)):b.pages,
+    genre:$('fGenre').value, note:$('fNote').value.trim(), rating:rating||null,
+    started:$('fStarted').value||b.started, finished:$('fFinished').value||today()
+  });
+  b.page=b.pages;
+  save(); closeSheet(); renderAll(); celebrate(b,before);
+}
+
+/* ==========================================================================
+   THE CEREMONY
+   ========================================================================== */
+function celebrate(b,before){
+  const m=metrics();
+  const nowRank=rankFor(m.n).cur.t;
+  const rankUp = nowRank!==before.rank ? nowRank : null;
+  const newB = earned().filter(x=>!before.badges.includes(x)).map(x=>BADGES.find(y=>y.id===x)).filter(Boolean);
+  const cap=dropCap(b.title);
+  const ord=m.n;
+  const yr=new Date().getFullYear();
+
+  $('colophon').innerHTML=`
+    <div class="explicit">Explicit</div>
+    <div class="drop"><span>${esc(cap)}</span></div>
+    <div class="ct">${esc(b.title)}</div>
+    <div class="ca">${esc(b.author||'anonymous')}</div>
+    <div class="cline"></div>
+    <div class="cmeta">${b.pages?(+b.pages).toLocaleString()+' leaves · ':''}${esc(b.genre||'')}</div>
+    <div class="cbig">the ${ordinal(ord)} volume of the armarium</div>
+    <div class="cmeta">${m.leaves.toLocaleString()} leaves read in all · ${m.thisYear} of ${S.goal} for ${yr}</div>
+    ${rankUp?`<div class="newrank"><div class="k">You are raised to</div><div class="v">${esc(rankUp)}</div></div>`:''}
+    ${newB.length?`<div class="newbadges">${newB.map(x=>`<div>${x.g} &nbsp;${esc(x.n)}</div>`).join('')}</div>`:''}
+    <div class="cverse">${esc(CLOSINGS[hash(b.title||'x')%CLOSINGS.length])}</div>
+    <button class="btn primary place" onclick="closeCele('${b.id}')">Place it upon the shelf</button>`;
+
+  $('cele').classList.add('open');
+  startFlakes(rankUp||newB.length?200:120);
+  chime(!!rankUp);
+}
+/* scribes rarely illuminated an article — take the first word that carries the title */
+function dropCap(title){
+  const w=String(title||'?').trim().split(/\s+/).filter(Boolean);
+  const sig=w.find(x=>!/^(the|a|an|of|on|in|to|and)$/i.test(x))||w[0]||'?';
+  const c=sig.replace(/[^\p{L}\p{N}]/gu,'')[0]||sig[0]||'?';
+  return c.toUpperCase();
+}
+function ordinal(n){
+  const s=['th','st','nd','rd'],v=n%100;
+  return n+(s[(v-20)%10]||s[v]||s[0]);
+}
+function closeCele(id){
+  $('cele').classList.remove('open');
+  flyToShelf(id);
+}
+function flyToShelf(id){
+  const el=document.querySelector('.spine[data-id="'+id+'"]');
+  if(!el)return;
+  el.scrollIntoView({block:'center',behavior:'smooth'});
+  setTimeout(()=>{
+    const r=el.getBoundingClientRect();
+    if(!r.width)return;
+    const clone=el.cloneNode(true);
+    clone.style.cssText+=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:900;pointer-events:none;`;
+    document.body.appendChild(clone);
+    el.style.visibility='hidden';
+    const dx=(window.innerWidth/2-r.left-r.width/2);
+    const dy=(window.innerHeight*0.42-r.top-r.height/2);
+    clone.animate([
+      {transform:`translate(${dx}px,${dy}px) scale(2.6) rotate(-9deg)`,opacity:0},
+      {transform:`translate(${dx}px,${dy}px) scale(2.4) rotate(-8deg)`,opacity:1,offset:.12},
+      {transform:`translate(${dx*.35}px,${dy*.35}px) scale(1.45) rotate(-4deg)`,opacity:1,offset:.62},
+      {transform:'translate(0,0) scale(1) rotate(0)',opacity:1}
+    ],{duration:1250,easing:'cubic-bezier(.3,.9,.25,1)'}).onfinish=()=>{
+      clone.remove(); el.style.visibility='';
+      el.classList.add('settle');
+      el.animate([{boxShadow:'0 0 0 0 rgba(216,170,80,.9)'},{boxShadow:'0 0 34px 12px rgba(216,170,80,0)'}],{duration:1100});
+      setTimeout(()=>el.classList.remove('settle'),1000);
+    };
+  },520);
+}
+
+/* ---------- gold leaf ---------- */
+let flakes=[],fanim=null;
+function startFlakes(n){
+  const c=$('flakes'); c.classList.add('on');
+  c.width=innerWidth*devicePixelRatio; c.height=innerHeight*devicePixelRatio;
+  c.style.width=innerWidth+'px'; c.style.height=innerHeight+'px';
+  const g=c.getContext('2d'); g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  const cols=['#f6e2a4','#e0be62','#b8892c','#fff3cf','#d8a94a'];
+  flakes=Array.from({length:n},()=>({
+    x:Math.random()*innerWidth, y:-40-Math.random()*innerHeight*0.9,
+    w:3+Math.random()*7, h:4+Math.random()*10,
+    vy:.9+Math.random()*2.4, vx:(Math.random()-.5)*1.2,
+    r:Math.random()*Math.PI*2, vr:(Math.random()-.5)*.16,
+    c:cols[(Math.random()*cols.length)|0], a:.75+Math.random()*.25
+  }));
+  cancelAnimationFrame(fanim);
+  (function step(){
+    g.clearRect(0,0,innerWidth,innerHeight);
+    let live=0;
+    flakes.forEach(f=>{
+      f.y+=f.vy; f.x+=f.vx+Math.sin((f.y+f.r*40)/46)*.55; f.r+=f.vr;
+      if(f.y<innerHeight+50)live++;
+      g.save(); g.translate(f.x,f.y); g.rotate(f.r);
+      g.globalAlpha=f.a*Math.max(0,Math.min(1,(innerHeight+40-f.y)/120));
+      g.fillStyle=f.c;
+      g.fillRect(-f.w/2,-f.h/2,f.w,f.h*Math.abs(Math.cos(f.r))*.9+1);
+      g.restore();
+    });
+    if(live)fanim=requestAnimationFrame(step); else hideFlakes();
+  })();
+}
+/* closing the colophon lets the leaf keep falling; it hides itself once it lands */
+function hideFlakes(){ cancelAnimationFrame(fanim); $('flakes').classList.remove('on'); }
+
+/* ---------- chime ---------- */
+let AC=null;
+function chime(big){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==='suspended')AC.resume();
+    const t0=AC.currentTime;
+    // a bell: partials of a struck bronze
+    const strike=(f,t,g0,dur)=>{
+      [1,2.0,2.98,4.15,5.43].forEach((p,i)=>{
+        const o=AC.createOscillator(),g=AC.createGain();
+        o.type='sine'; o.frequency.value=f*p;
+        const amp=g0/(1+i*1.5);
+        g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(amp,t+.008);
+        g.gain.exponentialRampToValueAtTime(.0001,t+dur*(1-i*.11));
+        o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+.1);
+      });
+    };
+    strike(523.25,t0,.16,2.6);              // C5
+    strike(659.25,t0+.16,.12,2.4);          // E5
+    strike(783.99,t0+.32,.11,2.6);          // G5
+    if(big){ strike(1046.5,t0+.56,.10,3.0); strike(392.00,t0+.62,.09,3.4); }
+  }catch(e){}
+}
+
+/* ==========================================================================
+   MISC
+   ========================================================================== */
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2200); }
+function toggleTheme(){ S.theme=S.theme==='dark'?'light':'dark'; save(); renderAll(); }
+function toggleSound(){ S.sound=!S.sound; save(); $('sndBtn').textContent=S.sound?'Chime on':'Chime off'; if(S.sound)chime(false); }
+function openRemind(){
+  const r=S.remind||{on:false,hour:21,minute:0};
+  $('rTime').value=String(r.hour).padStart(2,'0')+':'+String(r.minute).padStart(2,'0');
+  $('rOn').checked=!!r.on;
+  $('rErr').textContent=NATIVE?'':'The bell only rings inside the Armarium app.';
+  $('remVeil').classList.add('open');
+}
+function closeRemind(){ $('remVeil').classList.remove('open'); }
+function saveRemind(){
+  const t=($('rTime').value||'21:00').split(':');
+  S.remind={on:$('rOn').checked,hour:+t[0]||0,minute:+t[1]||0};
+  save(); pushRemind(); closeRemind(); renderAll();
+  toast(S.remind.on?'The bell is set.':'The bell is silenced.');
+}
+function pushRemind(){
+  const r=S.remind; if(!r)return;
+  native({type:'setReminder',enabled:!!r.on,hour:r.hour,minute:r.minute});
+}
+
+function openGoal(){ $('gVal').value=S.goal||24; $('goalVeil').classList.add('open'); }
+function closeGoal(){ $('goalVeil').classList.remove('open'); }
+function saveGoal(){ const v=parseInt($('gVal').value,10); if(v>0)S.goal=v; save(); closeGoal(); renderAll(); toast('The rule is set.'); }
+
+/* native bridge (present only inside the Mac app) */
+const NATIVE = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.armarium) || null;
+function native(msg){ if(NATIVE) try{ NATIVE.postMessage(msg); return true; }catch(e){} return false; }
+
+function doExport(){
+  const json=JSON.stringify(S,null,2), name='armarium-'+today()+'.json';
+  if(native({type:'export',json,name})){ toast('Choose where to keep the catalogue.'); return; }
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Catalogue exported.');
+}
+function doImport(){
+  const i=document.createElement('input'); i.type='file'; i.accept='.json,application/json';
+  i.onchange=()=>{ const f=i.files[0]; if(!f)return;
+    const r=new FileReader();
+    r.onload=()=>{ try{
+      const d=JSON.parse(r.result);
+      if(!d||!Array.isArray(d.books))throw 0;
+      if(!confirm('Replace the current catalogue with '+d.books.length+' entries?'))return;
+      S=migrate(d); save(); renderAll(); toast('Catalogue restored.');
+    }catch(e){ toast('That file could not be read.'); } };
+    r.readAsText(f); };
+  i.click();
+}
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ closeSheet(); closeGoal(); closeRemind(); if($('cele').classList.contains('open')){$('cele').classList.remove('open');} }
+  if(e.key==='Enter'&&$('veil').classList.contains('open')&&e.target.tagName!=='TEXTAREA'){
+    e.preventDefault(); const b=$('saveBtn'); b.click();
+  }
+  if((e.metaKey||e.ctrlKey)&&e.key==='n'){ e.preventDefault(); openFinish(); }
+});
+let rt=null;
+addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(renderShelves,180); });
+
+fillGenres(); drawRate(); renderAll(); pushRemind();
+
+/* Spine labels are measured, so they must be measured again once the web faces
+   arrive — otherwise every title is fitted to the fallback font's metrics. */
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitSpineLabels).catch(()=>{});
+
+/* Offline + "add to home screen" on the web build. The Mac app serves itself
+   over armariumapp:// where service workers do not apply, hence the guard. */
+if(!NATIVE && 'serviceWorker' in navigator && location.protocol.startsWith('http')){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>

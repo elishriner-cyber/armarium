@@ -1,0 +1,87 @@
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:transparent}
+  #c{width:1024px;height:1024px;position:relative}
+</style>
+<div id="c">
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="vell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5ecd6"/><stop offset="1" stop-color="#e2d0ad"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a5333"/><stop offset=".45" stop-color="#5a3a22"/><stop offset="1" stop-color="#39220f"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbeec2"/><stop offset=".5" stop-color="#d9ad48"/><stop offset="1" stop-color="#8d6416"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe6a8" stop-opacity=".55"/><stop offset="1" stop-color="#ffe6a8" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="rounded"><rect x="0" y="0" width="1024" height="1024" rx="228" ry="228"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#rounded)">
+    <rect width="1024" height="1024" fill="url(#vell)"/>
+    <!-- warm candle bloom -->
+    <ellipse cx="512" cy="640" rx="470" ry="400" fill="#d8aa50" opacity=".16"/>
+
+    <!-- arched niche (the armarium) -->
+    <path d="M252 470a260 260 0 0 1 520 0v376H252z" fill="none" stroke="url(#gold)" stroke-width="11"/>
+    <path d="M282 470a230 230 0 0 1 460 0v346H282z" fill="#2a1d10" opacity=".82"/>
+
+    <!-- keystone rosette -->
+    <g transform="translate(512 258)">
+      <circle r="26" fill="none" stroke="url(#gold)" stroke-width="8"/>
+      <path d="M0-15 4-4 15 0 4 4 0 15-4 4-15 0-4-4Z" fill="url(#gold)"/>
+    </g>
+
+    <!-- ===== upper shelf of books ===== -->
+    <g>
+      <rect x="322" y="392" width="34" height="150" rx="3" fill="#6d2320"/>
+      <rect x="360" y="376" width="28" height="166" rx="3" fill="#22355c"/>
+      <rect x="392" y="400" width="40" height="142" rx="3" fill="#1f3a2c"/>
+      <rect x="436" y="384" width="26" height="158" rx="3" fill="#6a4a12"/>
+      <rect x="466" y="396" width="36" height="146" rx="3" fill="#4a2450"/>
+      <rect x="506" y="372" width="30" height="170" rx="3" fill="#123f42"/>
+      <rect x="540" y="398" width="38" height="144" rx="3" fill="#5d1f33"/>
+      <rect x="582" y="386" width="26" height="156" rx="3" fill="#4d3320"/>
+      <rect x="612" y="394" width="34" height="148" rx="3" fill="#232733"/>
+      <rect x="650" y="380" width="28" height="162" rx="3" fill="#33402a"/>
+      <!-- gilt bands -->
+      <g fill="url(#gold)" opacity=".9">
+        <rect x="322" y="418" width="34" height="5"/><rect x="322" y="512" width="34" height="5"/>
+        <rect x="392" y="424" width="40" height="5"/><rect x="392" y="514" width="40" height="5"/>
+        <rect x="466" y="420" width="36" height="5"/><rect x="466" y="513" width="36" height="5"/>
+        <rect x="540" y="422" width="38" height="5"/><rect x="540" y="514" width="38" height="5"/>
+        <rect x="612" y="418" width="34" height="5"/><rect x="612" y="512" width="34" height="5"/>
+      </g>
+      <rect x="300" y="542" width="424" height="20" rx="3" fill="url(#wood)"/>
+    </g>
+
+    <!-- ===== lower shelf: one volume laid open, gilded ===== -->
+    <g transform="translate(512 706)">
+      <!-- pages -->
+      <path d="M-150 40c50-34 100-40 148-18v-96c-48-22-98-16-148 18z" fill="#f7efdb"/>
+      <path d="M150 40c-50-34-100-40-148-18v-96c48-22 98-16 148 18z" fill="#efe4c9"/>
+      <path d="M-150 40c50-34 100-40 148-18v-96c-48-22-98-16-148 18z" fill="none" stroke="#c9a35c" stroke-width="3"/>
+      <path d="M150 40c-50-34-100-40-148-18v-96c48-22 98-16 148 18z" fill="none" stroke="#c9a35c" stroke-width="3"/>
+      <!-- spine -->
+      <path d="M-4-74h8v96h-8z" fill="#8d6416"/>
+      <!-- ruled lines -->
+      <g stroke="#9a866a" stroke-width="4" opacity=".55" stroke-linecap="round">
+        <path d="M-128-38h96M-132-16h104M-136 6h100"/>
+        <path d="M32-38h96M28-16h104M36 6h100"/>
+      </g>
+      <!-- rubricated initial -->
+      <rect x="-132" y="-62" width="26" height="26" fill="#9d2f26"/>
+      <rect x="30" y="-62" width="26" height="26" fill="#2c4a7c"/>
+    </g>
+    <rect x="300" y="800" width="424" height="22" rx="3" fill="url(#wood)"/>
+
+    <!-- floor shadow -->
+    <ellipse cx="512" cy="846" rx="230" ry="20" fill="#2a1d10" opacity=".28"/>
+  </g>
+  <rect x="6" y="6" width="1012" height="1012" rx="224" fill="none" stroke="#b8892c" stroke-width="9" opacity=".55"/>
+</svg>
+</div>

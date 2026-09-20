@@ -1,0 +1,17 @@
+{
+  "name": "Armarium",
+  "short_name": "Armarium",
+  "description": "A monastic library for the books you finish. Inscribe a volume, receive its colophon, and watch it take its place on the shelf.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#efe4cd",
+  "theme_color": "#efe4cd",
+  "categories": ["books", "productivity", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

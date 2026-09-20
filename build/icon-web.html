@@ -1,0 +1,19 @@
+<meta charset="utf-8">
+<!-- Full-bleed PWA icon sources, rendered from icon_1024.png.
+     ?inset=86  → home-screen / apple-touch icon (platform adds its own corners)
+     ?inset=72  → maskable icon (art must survive an aggressive circular crop)
+     Transparent corners are deliberately avoided: iOS composites them to black. -->
+<style>
+  html,body{margin:0;padding:0;background:transparent}
+  #c{
+    width:1024px;height:1024px;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(70% 60% at 50% 38%, #f6eeda, #e2d0ad 78%, #d8c39a);
+  }
+  #c img{display:block}
+</style>
+<div id="c"><img id="art" src="icon_1024.png"></div>
+<script>
+  const inset = Number(new URLSearchParams(location.search).get('inset') || 86);
+  document.getElementById('art').style.width  = (1024 * inset / 100) + 'px';
+  document.getElementById('art').style.height = (1024 * inset / 100) + 'px';
+</script>
