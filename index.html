@@ -319,6 +319,18 @@ table.cat .au{color:var(--ink-faint);font-style:italic;font-size:12.5px}
 .num{font-family:var(--sans);font-size:11.5px;color:var(--ink-faint);white-space:nowrap}
 
 /* ============================ MODAL ============================ */
+/* read-only (published shelf): the tracker's controls step back */
+.colophon{
+  text-align:center;margin:-2px 0 26px;font-size:12.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink-faint);
+}
+.colophon b{color:var(--rubric);font-weight:600}
+.colophon span{
+  display:block;margin-top:6px;font-family:var(--serif);font-size:13px;
+  letter-spacing:0;text-transform:none;font-style:italic;opacity:.72;
+}
+html.ro .rcard .ctl{display:none}   /* page input, Finish, Edit */
+
 .veil{
   position:fixed;inset:0;z-index:100;display:none;
   background:rgba(28,20,10,.55);backdrop-filter:blur(3px);
@@ -573,10 +585,11 @@ td .catcv{width:30px;height:44px;border-radius:1px;object-fit:cover;float:left;m
   <div class="rank" id="rank"></div>
   <div class="statbar" id="stats"></div>
 
-  <div class="actions">
+  <div class="actions" id="actions">
     <button class="btn primary" onclick="openFinish()">✦ Inscribe a Finished Volume</button>
     <button class="btn" onclick="openStart()">Begin a Volume</button>
   </div>
+  <p class="colophon" id="colophon" style="display:none"></p>
 
   <section>
     <h2 class="sec">Upon the Lectern <span class="n" id="lecternN"></span></h2>
@@ -610,10 +623,10 @@ td .catcv{width:30px;height:44px;border-radius:1px;object-fit:cover;float:left;m
     <div class="setrow">
       <button class="btn sm ghost" onclick="toggleTheme()">Candlelight</button>
       <button class="btn sm ghost" onclick="toggleSound()" id="sndBtn"></button>
-      <button class="btn sm ghost" onclick="openGoal()">Yearly Rule</button>
+      <button class="btn sm ghost" onclick="openGoal()" id="goalBtn">Yearly Rule</button>
       <button class="btn sm ghost" onclick="openRemind()" id="remBtn">Reading Hour</button>
-      <button class="btn sm ghost" onclick="doExport()">Export</button>
-      <button class="btn sm ghost" onclick="doImport()">Import</button>
+      <button class="btn sm ghost" onclick="doExport()" id="expBtn">Export</button>
+      <button class="btn sm ghost" onclick="doImport()" id="impBtn">Import</button>
     </div>
   </footer>
 </div>
@@ -750,9 +763,247 @@ const CLOSINGS=[
   'Written, read, and remembered.'
 ];
 
+/* ==========================================================================
+   THE PUBLISHED SHELF
+   Everything between the SEED markers is written by sync-shelf.py from the
+   Mac app's own store — do not hand-edit it, it is overwritten on every sync.
+   Empty here means "no published shelf", and the page behaves as a tracker.
+   ========================================================================== */
+/* SEED:BEGIN */
+const SEED={
+ "owner": "Elijah Shriner",
+ "synced": "2026-12-15",
+ "goal": 29,
+ "theme": "light",
+ "sound": false,
+ "sort": "finished",
+ "remind": {
+  "on": false,
+  "hour": 21,
+  "minute": 0
+ },
+ "v": 1,
+ "books": [
+  {
+   "id": "f1k5xc6k8t90",
+   "status": "read",
+   "page": 329,
+   "added": "2026-07-29T03:36:10.261Z",
+   "title": "Five Dialogues: Euthyphro, Apology, Crito, Meno, Phaedo",
+   "author": "Plato",
+   "pages": 329,
+   "genre": "Philosophy",
+   "note": "“Only the body and it’s desires cause war, civil discord, and battles, for all wars due to the desire to acqure wealth, and it is the body and the care of it to which we are enslaved, which compel us to acquire wealth, and it makes us to bust to practice philosophy",
+   "rating": 4,
+   "started": "2026-07-26",
+   "finished": "2026-09-17",
+   "olKey": "/works/OL41034197W",
+   "year": 2018
+  },
+  {
+   "id": "nzv3wycxwjk2",
+   "status": "reading",
+   "page": 0,
+   "added": "2026-07-29T19:18:24.771Z",
+   "title": "The Harper Collins Study Bible",
+   "author": "Mutliple",
+   "pages": 2114,
+   "genre": "Scripture & Theology",
+   "note": "",
+   "rating": null,
+   "started": "2026-07-25",
+   "finished": null,
+   "olKey": "/works/OL43220752W",
+   "year": 1989
+  },
+  {
+   "id": "i7ixbvo1i9vx",
+   "status": "reading",
+   "page": 0,
+   "added": "2026-07-30T06:47:09.453Z",
+   "title": "The Social Contract",
+   "author": "Rousseau",
+   "pages": 288,
+   "genre": "Fiction",
+   "note": "",
+   "rating": null,
+   "started": "2026-07-20",
+   "finished": null,
+   "olKey": "/works/OL24775695W",
+   "coverId": 11530565,
+   "cover": "https://covers.openlibrary.org/b/id/11530565-M.jpg",
+   "year": 2008,
+   "tint": [
+    45,
+    66,
+    72
+   ]
+  },
+  {
+   "id": "5ac6n646w8y6",
+   "status": "read",
+   "page": 29,
+   "added": "2026-08-08T04:39:05.551Z",
+   "title": "On the Lord’s Prayer",
+   "author": "Cyprian",
+   "pages": 29,
+   "genre": "Scripture & Theology",
+   "note": "We are the true adorers and the true priests, who, praying in spirit, sacrifice, in spirit, prayer — a victim proper and acceptable to God, which assuredly He has required, which He has looked forward to for Himself! This victim, devoted from the whole heart, fed on faith, tended by truth, entire in innocence, pure in chastity, garlanded with love, we ought to escort with the pomp of good works, amid psalms and hymns, unto God's altar, to obtain for us all things from God.",
+   "rating": 4,
+   "started": "2026-08-07",
+   "finished": "2026-08-07",
+   "olKey": "/works/OL30007711W",
+   "year": 2019
+  },
+  {
+   "id": "gt5e7n5w9ma3",
+   "status": "reading",
+   "page": 0,
+   "added": "2026-08-08T06:41:27.820Z",
+   "title": "On Prayer",
+   "author": "Origen",
+   "pages": 104,
+   "genre": "Scripture & Theology",
+   "note": "",
+   "rating": null,
+   "started": "2026-08-07",
+   "finished": null,
+   "olKey": "/works/OL39892651W",
+   "year": 2008
+  },
+  {
+   "id": "349t1ti274p4",
+   "status": "reading",
+   "page": 0,
+   "added": "2026-08-17T19:44:23.176Z",
+   "title": "Fear and Trembling",
+   "author": "Søren Kierkegaard",
+   "pages": 69,
+   "genre": "Philosophy",
+   "note": "",
+   "rating": null,
+   "started": "2026-08-17",
+   "finished": null,
+   "olKey": "/works/OL42531993W",
+   "coverId": 15095511,
+   "cover": "https://covers.openlibrary.org/b/id/15095511-M.jpg",
+   "year": 1954,
+   "tint": [
+    47,
+    34,
+    36
+   ]
+  },
+  {
+   "id": "znna431rn1y9",
+   "status": "read",
+   "added": "2026-10-12T21:02:19.041Z",
+   "page": 67,
+   "title": "The Screwtape Letters",
+   "author": "C.S. Lewis",
+   "pages": 67,
+   "genre": "Scripture & Theology",
+   "note": "Anything that brings us closer to God is ultimately for our good. Anything that brings us further from him is ultimately for the enemy. The sin in question can be as small as playing cards/being particular about food, or as great as despair/lust. The only real playing field is the heart of man and the only real measure of success or failure is closeness to God",
+   "rating": 5,
+   "started": null,
+   "finished": "2026-10-12",
+   "olKey": "/works/OL71072W",
+   "coverId": 9779,
+   "cover": "https://covers.openlibrary.org/b/id/9779-M.jpg",
+   "blurb": "A milestone in the history of popular theology, The Screwtape Letters is an iconic classic on spiritual warfare and the dynamics of temptation.This profound and striking narrative takes the form of a series of letters from Screwtape, a devil high in the Infernal Civil Service, to his nephew Wormwood, a junior colleague engaged in his first mission on earth, trying to secure the damnation of a young man who has just become a Christian. Although the young man initially looks to be a willing victim, he changes his ways and is \"lost\" to the young devil.Dedicated to Lewis's friend and colleague J. R. R. Tolkien, The Screwtape Letters is a timeless classic on spiritual conflict and the psychology of temptation which are part of our religious experience",
+   "year": 1942,
+   "tint": [
+    60,
+    46,
+    35
+   ]
+  },
+  {
+   "id": "n31kb7vgk7uc",
+   "status": "read",
+   "added": "2026-12-07T06:41:52.308Z",
+   "page": 112,
+   "title": "A Comedy of Errors",
+   "author": "William Shakespeare",
+   "pages": 112,
+   "genre": "Classics",
+   "note": "Twas very funny",
+   "rating": 4,
+   "started": null,
+   "finished": "2026-11-12",
+   "olKey": "/works/OL362679W",
+   "coverId": 5561040,
+   "cover": "https://covers.openlibrary.org/b/id/5561040-M.jpg",
+   "blurb": "\"I feel that I have spent half my career with one or another Pelican Shakespeare in my back pocket. Convenience, however, is the least important aspect of the new Pelican Shakespeare series. Here is an elegant and clear text for either the study or the rehearsal room, notes where you need them and the distinguished scholarship of the general editors, Stephen Orgel and A. R. Braunmuller who understand that these are plays for performance as well as great texts for contemplation.\" (Patrick Stewart)The distinguished Pelican Shakespeare series, which has sold more than four million copies, is now completely revised and repackaged.Each volume features:* Authoritative, reliable texts* High quality introductions and notes* New, more readable trade trim size* An essay on the theatrical world of Shakespeare and essays on Shakespeare's life and the selection of texts",
+   "year": 1734,
+   "tint": [
+    101,
+    88,
+    67
+   ]
+  },
+  {
+   "id": "2d0vtgl8h5ze",
+   "status": "read",
+   "added": "2026-12-07T22:31:16.874Z",
+   "page": 34,
+   "title": "I Have No Mouth and I Must Scream",
+   "author": "Harlan Ellison",
+   "pages": 34,
+   "genre": "Classics",
+   "note": "AM is an exploration of petty hatred and immense power that I think interesting at the very least in its prose and concepts",
+   "rating": 4,
+   "started": null,
+   "finished": "2026-10-15",
+   "olKey": "/works/OL1737320W",
+   "coverId": 5540875,
+   "cover": "https://covers.openlibrary.org/b/id/5540875-M.jpg",
+   "blurb": "This is a story set in a post-apocalyptic future. The Cold War progressed until it was too complicated for humans to manage, so the three major superpowers each developed a computer program to help run the war. When one of the programs becomes sentient it eliminates all of the human race except five persons, which it tortures for eternity.",
+   "year": 1972,
+   "tint": [
+    75,
+    71,
+    54
+   ]
+  },
+  {
+   "id": "gbcuhflii9t2",
+   "status": "read",
+   "added": "2026-12-08T06:56:01.575Z",
+   "page": 35,
+   "title": "Barttleby the Scrivener",
+   "author": "Herman Melville",
+   "pages": 35,
+   "genre": "Classics",
+   "note": "“I would prefer not to\"",
+   "rating": 5,
+   "started": null,
+   "finished": "2026-12-07",
+   "olKey": "/works/OL102732W",
+   "coverId": 10521439,
+   "cover": "https://covers.openlibrary.org/b/id/10521439-M.jpg",
+   "blurb": "\"Bartleby the Scrivener: A Story of Wall Street\" is a short story by Herman Melville. The story first appeared, anonymously, in Putnam's Magazine in two parts. The first part appeared in November 1853, with the conclusion published in December 1853. It was reprinted in Melville's The Piazza Tales in 1856 with minor textual alterations. The work is said to have been inspired, in part, by Melville's reading of Emerson, and some have pointed to specific parallels to Emerson's essay, \"The Transcendentalist.\" The story has been adapted twice: once in 1970, starring Paul Scofield, and again in 2001, starring Crispin Glover.",
+   "year": 1966,
+   "tint": [
+    72,
+    29,
+    28
+   ]
+  }
+ ]
+};
+/* SEED:END */
+
+/* The Mac app is Eli's private tracker and always reads localStorage. The
+   public site is his shelf on show: seeded, and read-only so a visitor can
+   look but not quietly edit a copy of someone else's reading. */
+const NATIVE = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.armarium) || null;
+const READONLY = !NATIVE && !!(SEED && SEED.books && SEED.books.length);
+
 /* ---------- state ---------- */
 let S=load();
 function load(){
+  if(READONLY) return migrate(JSON.parse(JSON.stringify(SEED)));
   try{
     const r=JSON.parse(localStorage.getItem(KEY));
     if(r&&Array.isArray(r.books))return migrate(r);
@@ -774,7 +1025,9 @@ function migrate(r){
   });
   return r;
 }
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+/* A visitor's stray click must never be written down, and must never shadow
+   the next published shelf with a stale copy of this one. */
+function save(){ if(READONLY) return; try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
 function uid(){ return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); }
 
 /* ---------- helpers ---------- */
@@ -973,6 +1226,19 @@ function sampleCoverTint(url){
   });
 }
 
+/* ---------- the published shelf's own small voice ---------- */
+function applyReadonly(){
+  if(!READONLY) return;
+  document.documentElement.classList.add('ro');
+  $('actions').style.display='none';
+  ['goalBtn','remBtn','expBtn','impBtn'].forEach(i=>{ const e=$(i); if(e)e.style.display='none'; });
+  const c=$('colophon');
+  c.innerHTML='The reading of <b>'+esc(SEED.owner||'this house')+'</b>'+
+    (SEED.synced?' &nbsp;·&nbsp; as it stood on '+esc(fmtD(SEED.synced)):'')+
+    '<span>Look as long as you like. Nothing here is yours to change.</span>';
+  c.style.display='';
+}
+
 /* ---------- spine look ---------- */
 const CLOTHS=[
   ['#6d2320','#8d3a33'],['#1f3a2c','#31543f'],['#22355c','#35507f'],['#6a4a12','#8d6620'],
@@ -1105,7 +1371,7 @@ function renderLectern(){
   $('lecternN').textContent=R.length?R.length+' open':'';
   if(!R.length){
     $('lectern').innerHTML=`<div style="border:1px dashed var(--rule);border-radius:2px;padding:22px;text-align:center;color:var(--ink-faint);font-style:italic">
-      The lectern is bare. <button class="btn sm" style="margin-left:8px" onclick="openStart()">Begin a volume</button></div>`;
+      The lectern is bare.${READONLY?'':' <button class="btn sm" style="margin-left:8px" onclick="openStart()">Begin a volume</button>'}</div>`;
     return;
   }
   $('lectern').innerHTML=R.map(b=>{
@@ -1442,7 +1708,7 @@ function openDetail(id){
     ${b.note?`<div class="dnote"><div class="dk">Marginalia</div><div class="dv">“${esc(b.note)}”</div></div>`:''}
     ${(!b.blurb&&!b.note)?`<p class="lead" style="margin:16px 0 0">No description recorded. You can add one by amending the entry.</p>`:''}
     <div class="sheetbtns">
-      <button class="btn ghost" style="margin-right:auto" onclick="editEntry('${b.id}')">Amend</button>
+      ${READONLY?'':`<button class="btn ghost" style="margin-right:auto" onclick="editEntry('${b.id}')">Amend</button>`}
       <button class="btn" onclick="closeDetail()">Close</button>
     </div>`;
   $('detailVeil').classList.add('open');
@@ -1699,8 +1965,8 @@ function openGoal(){ $('gVal').value=S.goal||24; $('goalVeil').classList.add('op
 function closeGoal(){ $('goalVeil').classList.remove('open'); }
 function saveGoal(){ const v=parseInt($('gVal').value,10); if(v>0)S.goal=v; save(); closeGoal(); renderAll(); toast('The rule is set.'); }
 
-/* native bridge (present only inside the Mac app) */
-const NATIVE = (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.armarium) || null;
+/* native bridge (present only inside the Mac app) — NATIVE is declared up with
+   the seed, because load() has to know which of the two modes it is in */
 function native(msg){ if(NATIVE) try{ NATIVE.postMessage(msg); return true; }catch(e){} return false; }
 
 function doExport(){
@@ -1735,12 +2001,12 @@ document.addEventListener('keydown',e=>{
      && e.target.id!=='qInput' && $('lookup').style.display==='none'){
     e.preventDefault(); $('saveBtn').click();
   }
-  if((e.metaKey||e.ctrlKey)&&e.key==='n'){ e.preventDefault(); openFinish(); }
+  if((e.metaKey||e.ctrlKey)&&e.key==='n'&&!READONLY){ e.preventDefault(); openFinish(); }
 });
 let rt=null;
 addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(renderShelves,180); });
 
-fillGenres(); drawRate(); renderAll(); pushRemind();
+fillGenres(); drawRate(); applyReadonly(); renderAll(); pushRemind();
 
 /* Spine labels are measured, so they must be measured again once the web faces
    arrive — otherwise every title is fitted to the fallback font's metrics. */
