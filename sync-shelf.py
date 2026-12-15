@@ -191,6 +191,66 @@ def search(q):
     return (d or {}).get("docs") or []
 
 
+def cover_score(book, doc):
+    """Scoring for the cover hunt only: judge mostly by title, because the
+    record that actually has a jacket is often filed under a translator, an
+    editor, or the author's name in another script ('Πλάτων' for Plato)."""
+    if not doc.get("cover_i"):
+        return 0
+    title = (book.get("title") or "")
+    short = re.split(r"[:;(]", title)[0].strip()
+    bts = [t for t in {norm(title), norm(short)} if t]
+    dt = norm(doc.get("title"))
+    if not dt or not bts:
+        return 0
+    r = max(ratio(bt, dt) for bt in bts)
+    if any(dt in bt or bt in dt for bt in bts):
+        r = max(r, .90)
+    author = norm(book.get("author"))
+    surname = author.split()[-1] if author else ""
+    authors = [norm(a) for a in (doc.get("author_name") or [])]
+    named = bool(surname) and any(surname in a for a in authors)
+    # A weak title needs the author's name to vouch for it; a near-exact title
+    # can stand on its own, since that is how the Greek-titled Plato gets in.
+    if r < .6 or (r < .85 and not named):
+        return 0
+    pts = 100 * r + (35 if named else 0)
+    pts += min(14, ((doc.get("edition_count") or 0) ** .5) * 2)
+    return pts
+
+
+def hunt_cover(book, primary_title):
+    """Last resort for a book whose own work record has no jacket anywhere:
+    find a different record of the same book that does, and borrow only its
+    cover. Eli's title and author are never touched."""
+    title = (book.get("title") or "").strip()
+    author = (book.get("author") or "").strip()
+    short = re.split(r"[:;(]", title)[0].strip()
+    surname = author.split()[-1] if author else ""
+
+    # Compound names get split by hand and joined by cataloguers — "Harper
+    # Collins" is filed as "HarperCollins", and the space alone loses the match.
+    w = short.split()
+    joined = [" ".join(w[:i] + [w[i] + w[i + 1]] + w[i + 2:]) for i in range(len(w) - 1)]
+
+    best, best_pts = None, 0
+    seen = set()
+    for q in ([f"{short} {author}", f'title:"{short}"', f"{author} {short}",
+               f"{primary_title} {surname}".strip(), short]
+              + [f'title:"{j}"' for j in joined]):
+        q = " ".join(q.split())
+        if not q or q in seen:
+            continue
+        seen.add(q)
+        for d in search(q):
+            p = cover_score(book, d)
+            if p > best_pts:
+                best, best_pts = d, p
+        if best_pts >= 130:
+            break
+    return best
+
+
 def lookup(book):
     """Find the best catalogue match, trying progressively looser queries."""
     title = (book.get("title") or "").strip()
@@ -246,6 +306,18 @@ def lookup(book):
                     if c:
                         cover_id = c[0]
                         break
+
+    borrowed = None
+    if not cover_id:
+        alt = hunt_cover(book, title)
+        if alt:
+            cover_id = alt.get("cover_i")
+            borrowed = f"{alt.get('title')} — {(alt.get('author_name') or ['?'])[0]}"
+            if not blurb and alt.get("key"):       # take its description too
+                w2 = get(f"{OL}{alt['key']}.json")
+                if w2:
+                    blurb = clean_blurb(w2.get("description"))
+
     return {
         "olKey": best.get("key") or None,
         "coverId": cover_id,
@@ -253,7 +325,8 @@ def lookup(book):
         "blurb": blurb or None,
         "year": best.get("first_publish_year"),
         "tint": cover_tint(cover_id),
-        "_matched": f"{title} — {(best.get('author_name') or ['?'])[0]}",
+        "_matched": f"{title} — {(best.get('author_name') or ['?'])[0]}"
+                    + (f"   [cover from: {borrowed[:40]}]" if borrowed else ""),
     }
 
 
