@@ -331,6 +331,9 @@ table.cat .au{color:var(--ink-faint);font-style:italic;font-size:12.5px}
   box-shadow:0 24px 70px rgba(0,0,0,.5), inset 0 0 0 5px rgba(184,137,44,.10);
   padding:26px 26px 22px;position:relative;
   animation:rise .3s cubic-bezier(.2,1,.3,1);
+  /* a sheet taller than the screen would be clipped at the top and
+     unreachable, because the veil centres it — so it scrolls within itself */
+  max-height:calc(100vh - 44px); max-height:calc(100dvh - 44px); overflow-y:auto;
 }
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 .sheet h3{font-family:var(--script);font-size:22px;margin:0 0 3px;letter-spacing:.06em;text-align:center}
@@ -417,6 +420,67 @@ footer{text-align:center;margin-top:46px;color:var(--ink-faint);font-size:11.5px
 footer .m{font-family:var(--script);font-size:14px;letter-spacing:.06em;color:var(--ink-soft);font-style:normal}
 .setrow{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 
+/* ============================ CATALOGUE LOOKUP ============================ */
+.lookrow{display:flex;gap:8px;margin-bottom:10px}
+.lookrow input{flex:1}
+.lookrow .btn{flex:0 0 auto;white-space:nowrap}
+.qstatus{font-size:12px;font-style:italic;color:var(--ink-faint);min-height:17px;text-align:center}
+.qstatus.bad{color:var(--rubric);font-style:normal}
+.qresults{display:grid;gap:5px;max-height:310px;overflow-y:auto;margin:6px -4px 4px;padding:0 4px}
+.qres{
+  display:flex;gap:11px;align-items:flex-start;text-align:left;width:100%;
+  border:1px solid var(--rule);background:var(--panel);border-radius:2px;padding:8px 10px;
+  font-family:var(--serif);color:var(--ink);transition:.15s;
+}
+.qres:hover{border-color:var(--gold);background:rgba(184,137,44,.09)}
+.qres .cv{
+  flex:0 0 auto;width:36px;height:52px;border-radius:1px;object-fit:cover;
+  background:linear-gradient(150deg,rgba(154,134,106,.3),rgba(154,134,106,.14));
+  box-shadow:0 1px 4px rgba(20,12,4,.3);
+}
+.qres .qt{font-size:14px;line-height:1.3}
+.qres .qa{font-size:12px;color:var(--ink-faint);font-style:italic;margin-top:1px}
+.qres .qm{font-family:var(--sans);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-top:4px}
+.byhand{display:block;margin:4px auto 0;font-size:11px}
+
+/* the picked volume, shown above the editable fields */
+.chosen{display:flex;gap:13px;align-items:flex-start;margin-bottom:14px;
+  border:1px solid var(--rule);border-left:3px solid var(--gold);
+  background:var(--panel);border-radius:2px;padding:11px 12px}
+.chosen .cv{flex:0 0 auto;width:52px;height:76px;border-radius:1px;object-fit:cover;
+  box-shadow:0 2px 7px rgba(20,12,4,.32)}
+.chosen .ct{font-size:15px;line-height:1.25}
+.chosen .ca{font-size:12px;color:var(--ink-faint);font-style:italic}
+.chosen .cb{font-size:11.5px;color:var(--ink-soft);margin-top:5px;line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.chosen .cx{font-family:var(--sans);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-faint);background:none;border:none;padding:4px 0 0;cursor:pointer}
+.chosen .cx:hover{color:var(--rubric)}
+
+/* ============================ VOLUME DETAIL ============================ */
+.detail{display:flex;gap:18px;align-items:flex-start;margin-bottom:4px}
+.detail .dcv{flex:0 0 auto;width:112px;height:166px;border-radius:2px;object-fit:cover;
+  box-shadow:0 5px 18px rgba(20,12,4,.35);background:rgba(154,134,106,.18)}
+.detail .dspine{flex:0 0 auto;width:42px;height:166px;border-radius:2px;box-shadow:0 5px 18px rgba(20,12,4,.35)}
+.detail .dbody{flex:1;min-width:0}
+.detail .dt{font-family:var(--script);font-size:21px;line-height:1.2;letter-spacing:.03em}
+.detail .da{font-style:italic;color:var(--ink-faint);font-size:13.5px;margin-top:2px}
+.dmeta{font-family:var(--sans);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ink-faint);margin-top:9px;line-height:1.9}
+.dblurb{font-size:13.5px;line-height:1.58;margin-top:14px;color:var(--ink-soft);
+  max-height:230px;overflow-y:auto;padding-right:4px}
+.dnote{margin-top:14px;padding:11px 13px;border-left:2px solid var(--rubric);
+  background:rgba(157,47,38,.055);border-radius:0 2px 2px 0}
+.dnote .dk{font-family:var(--sans);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--ink-faint);margin-bottom:3px}
+.dnote .dv{font-style:italic;color:var(--rubric);font-size:13.5px;line-height:1.5}
+
+/* covers in the lectern and the catalogue */
+.rcard .cvimg{flex:0 0 auto;width:48px;height:70px;border-radius:1px;object-fit:cover;
+  box-shadow:0 2px 7px rgba(20,12,4,.33)}
+td .catcv{width:30px;height:44px;border-radius:1px;object-fit:cover;float:left;margin:2px 10px 2px 0;
+  box-shadow:0 1px 4px rgba(20,12,4,.3)}
+
 @media (max-width:640px){
   .row2,.row3{grid-template-columns:1fr}
   .wordmark{font-size:34px}
@@ -483,6 +547,11 @@ footer .m{font-family:var(--script);font-size:14px;letter-spacing:.06em;color:va
   .colophon .ct{font-size:21px}
   .drop{width:70px;height:70px}
   .drop span{font-size:44px}
+  .detail{gap:13px}
+  .detail .dcv{width:86px;height:128px}
+  .detail .dspine{width:34px;height:128px}
+  .detail .dt{font-size:18px}
+  .qresults{max-height:240px}
   .setrow{gap:4px}
   .setrow .btn{font-size:10px;padding:6px 8px}
   footer .m{font-size:13px}
@@ -555,6 +624,24 @@ footer .m{font-family:var(--script);font-size:14px;letter-spacing:.06em;color:va
     <h3 id="shTitle">Inscribe a Volume</h3>
     <p class="lead" id="shLead">Let it be written and set upon the shelf.</p>
     <input type="hidden" id="fId">
+
+    <!-- look the volume up in the Open Library catalogue -->
+    <div id="lookup">
+      <div class="lookrow">
+        <input type="text" id="qInput" placeholder="Title, author, or ISBN…" autocomplete="off"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();runSearch();}">
+        <button class="btn sm" id="qBtn" onclick="runSearch()">Search</button>
+      </div>
+      <div class="qstatus" id="qStatus"></div>
+      <div class="qresults" id="qResults"></div>
+      <button class="btn sm ghost byhand" onclick="setLookup(false)">Enter it by hand instead →</button>
+    </div>
+
+    <div class="chosen" id="chosen" style="display:none"></div>
+    <button class="btn sm ghost byhand" id="backToSearch" onclick="setLookup(true)"
+            style="display:none">← Look it up in the catalogue</button>
+
+    <div id="manual">
     <label class="f"><span class="lk">Title</span><input type="text" id="fTitle" autocomplete="off"></label>
     <label class="f"><span class="lk">Author</span><input type="text" id="fAuthor" autocomplete="off"></label>
     <div class="row3">
@@ -566,6 +653,7 @@ footer .m{font-family:var(--script);font-size:14px;letter-spacing:.06em;color:va
     <!-- a div, not a label: a label forwards stray clicks to its first button (star one) -->
     <div class="f" id="wrapRate"><span class="lk">Esteem</span><div class="rate" id="fRate"></div></div>
     <label class="f" id="wrapNote"><span class="lk">Marginalia — a line worth keeping</span><textarea id="fNote" placeholder="A sentence, a thought, a verdict…"></textarea></label>
+    </div>
     <div class="err" id="fErr"></div>
     <div class="sheetbtns">
       <button class="btn ghost" id="delBtn" onclick="deleteEntry()" style="margin-right:auto;display:none">Remove</button>
@@ -573,6 +661,11 @@ footer .m{font-family:var(--script);font-size:14px;letter-spacing:.06em;color:va
       <button class="btn primary" id="saveBtn" onclick="saveSheet()">Inscribe</button>
     </div>
   </div>
+</div>
+
+<!-- ============ VOLUME DETAIL ============ -->
+<div class="veil" id="detailVeil" onclick="if(event.target===this)closeDetail()">
+  <div class="sheet" style="max-width:560px" id="detailSheet"></div>
 </div>
 
 <!-- ============ GOAL SHEET ============ -->
@@ -670,7 +763,15 @@ function migrate(r){
   r.goal=r.goal||24; r.theme=r.theme||'light';
   r.sound=r.sound!==false; r.sort=r.sort||'finished';
   r.remind=r.remind||{on:false,hour:21,minute:0};
-  r.books.forEach(b=>{ if(!b.id)b.id=uid(); if(!b.status)b.status='read'; });
+  r.books.forEach(b=>{
+    if(!b.id)b.id=uid();
+    if(!b.status)b.status='read';
+    // catalogue fields, added 2026-12: absent on everything shelved before then,
+    // and absent on anything entered by hand. Every reader of them must cope.
+    if(!('cover' in b)) b.cover=null;
+    if(!('blurb' in b)) b.blurb=null;
+    if(!('tint'  in b)) b.tint=null;
+  });
   return r;
 }
 function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
@@ -689,6 +790,189 @@ const done=()=>S.books.filter(b=>b.status==='read');
 const reading=()=>S.books.filter(b=>b.status==='reading');
 const leaves=()=>done().reduce((a,b)=>a+(+b.pages||0),0);
 
+/* ==========================================================================
+   THE CATALOGUE WITHOUT — looking a volume up in Open Library
+   Chosen over Google Books: no API key, Access-Control-Allow-Origin: *, and
+   no rate limiting. Everything here fails soft; entering a book by hand must
+   keep working with no network at all.
+   ========================================================================== */
+const OL='https://openlibrary.org', OLCOVER='https://covers.openlibrary.org/b/id/';
+const coverURL=(id,size)=>id?OLCOVER+id+'-'+(size||'M')+'.jpg':'';
+
+/* Open Library indexes *works*, whose canonical title is the original language —
+   searching "the brothers karamazov" answers "Братья Карамазовы". Asking for a
+   matching edition alongside lets us show the English title instead. */
+const isLatin=s=>!/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(String(s||''));
+
+async function searchBooks(q){
+  const url=OL+'/search.json?q='+encodeURIComponent(q)+'&limit=8'+
+    '&fields=key,title,author_name,author_key,first_publish_year,number_of_pages_median,'+
+    'cover_i,subject,editions,editions.title,editions.language';
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch(url,{signal:ctl.signal});
+    if(!r.ok) throw new Error('The catalogue answered '+r.status+'.');
+    const d=await r.json();
+    return (d.docs||[]).map(x=>{
+      let title=x.title||'', original=null;
+      const ed=((x.editions||{}).docs||[])[0];
+      if(ed&&ed.title&&!isLatin(title)&&isLatin(ed.title)){ original=title; title=ed.title; }
+      return {
+        key:x.key||'', title, original,
+        author:(x.author_name||[])[0]||'', authorKey:(x.author_key||[])[0]||'',
+        year:x.first_publish_year||null, pages:x.number_of_pages_median||null,
+        coverId:x.cover_i||null, subjects:x.subject||[]
+      };
+    }).filter(x=>x.title);
+  } finally { clearTimeout(t); }
+}
+
+/* The work record names the author in their own script. The author record keeps
+   a romanised personal_name, which is what someone searching in English wants. */
+async function latinAuthor(name,key){
+  if(!key||isLatin(name)) return name;
+  try{
+    const r=await fetch(OL+'/authors/'+key+'.json');
+    if(!r.ok) return name;
+    const d=await r.json();
+    if(d.personal_name&&isLatin(d.personal_name)) return d.personal_name;
+    const alt=(d.alternate_names||[]).find(isLatin);
+    return alt||name;
+  }catch(e){ return name; }
+}
+
+/* The search endpoint carries no description; the work record does — for about
+   half of everything. A volume with no blurb is normal, not an error. */
+async function fetchBlurb(key){
+  if(!key) return '';
+  try{
+    const r=await fetch(OL+key+'.json');
+    if(!r.ok) return '';
+    const d=await r.json();
+    let x=d.description;
+    if(x && typeof x==='object') x=x.value;
+    return cleanBlurb(x||'');
+  }catch(e){ return ''; }
+}
+
+/* Open Library descriptions are user-edited: markdown links, horizontal rules,
+   and "([source][1])" citations are all common. */
+function cleanBlurb(s){
+  let t=String(s||'');
+  t=t.split(/\n\s*-{4,}\s*\n/)[0];                 // drop the source note below the rule
+  t=t.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1');      // [text](url) -> text
+  t=t.replace(/\[([^\]]+)\]\[[^\]]*\]/g,'$1');     // [text][ref] -> text
+  t=t.replace(/^\s*\[\d+\]:.*$/gm,'');             // link definitions
+  t=t.replace(/\(\s*\)/g,'').replace(/\r/g,'');
+  t=t.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+  if(t.length>1100){
+    const cut=t.slice(0,1100);
+    const stop=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('! '),cut.lastIndexOf('? '));
+    t=(stop>500?cut.slice(0,stop+1):cut.trim()+'…');
+  }
+  return t;
+}
+
+/* A work's subject list names its themes as well as its form — Karamazov is
+   tagged with faith, crime, Russia and fiction all at once. So form is settled
+   first; otherwise every religious novel files itself under theology. */
+const RE_SACRED   =/bible|biblical|theolog|apologetic|christian|spiritual|religio|\bprayers?\b|saints?\b|\bchurch\b|devotional|mystic|sermon|liturg|catholic|monastic/i;
+const RE_CLASSICAL=/greek literature|latin literature|classical literature|greek drama|\bepic poetry\b|greek mythology|roman mythology|classical antiquit/i;
+const RE_POETRY   =/\bpoetry\b|\bpoems?\b|\bverse\b|\bsonnets?\b/i;
+const RE_FICTION  =/\bfiction\b|\bnovels?\b|short stories|\bfantasy\b/i;
+/* A named verse tradition outranks a sacred subject: Paradise Lost is tagged
+   "Bible" and "Fall of man", but it is English poetry. A Psalter is not. */
+const RE_VERSE    =/\b(english|american|french|italian|german|epic|lyric|narrative) poetry\b/i;
+
+/* Topical kinds, checked only once form has had its say. First match wins. */
+const SUBJECT_KINDS=[
+  [RE_SACRED,'Scripture & Theology'],
+  // Science outranks philosophy: popular science is routinely tagged
+  // "Naturphilosophie" and "Philosophie", but philosophy is rarely tagged "astronomy".
+  [/physics|biolog|chemis|mathemat|astronom|cosmolog|evolution|geolog|neuroscien/i,'Science'],
+  [/philosoph|ethic|metaphys|epistemolog|\blogic\b|stoic|existential/i,'Philosophy'],
+  [/biograph|memoir|autobiograph|diaries|correspondence|\bletters\b/i,'Biography'],
+  [/\bscience\b/i,'Science'],
+  [/politic|econom|sociolog|\bsociety\b|social (science|condition)|government|\blaw\b/i,'Politics & Society'],
+  [/histor|civilization|\bwar\b|medieval|antiquit/i,'History'],
+  [/handbook|manual|reference|dictionar|encyclopedia|cookbook|\bguide\b/i,'Craft & Reference'],
+  [/\bliterature\b|\bdrama\b|romance/i,'Fiction']
+];
+function kindFromSubjects(subjects){
+  // "Non-Fiction" is a real Open Library subject and the hyphen is a word
+  // boundary, so it must go before anything looks for "fiction"; "graphic
+  // novels" likewise describes an adaptation, not the book being logged.
+  const hay=(subjects||[]).join(' · ').replace(/non[\s-]?fiction|graphic novels?/gi,' ');
+  if(!hay.trim()) return 'Other';
+  const sacred=RE_SACRED.test(hay);
+  // ...though a work of theology that happens to be ancient is still theology,
+  // so the sacred signal holds the classical door shut.
+  if(RE_CLASSICAL.test(hay)&&!sacred) return 'Classics';
+  if(RE_POETRY.test(hay)&&(!sacred||RE_VERSE.test(hay))) return 'Poetry';
+  if(RE_FICTION.test(hay)) return RE_CLASSICAL.test(hay)?'Classics':'Fiction';
+  for(const [re,kind] of SUBJECT_KINDS) if(re.test(hay)) return kind;
+  return 'Other';
+}
+
+/* ---------- a spine the colour of its own cover ----------
+   Covers send Access-Control-Allow-Origin: *, so the canvas is not tainted and
+   the average ink of the jacket can be read back and deepened into bookcloth.
+   Any failure returns null and the hashed palette takes over. */
+function rgb2hsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;
+  if(mx===mn) return [0,0,l];
+  const d=mx-mn, s=l>.5?d/(2-mx-mn):d/(mx+mn);
+  let h;
+  if(mx===r) h=((g-b)/d+(g<b?6:0));
+  else if(mx===g) h=(b-r)/d+2;
+  else h=(r-g)/d+4;
+  return [h/6,s,l];
+}
+function hsl2rgb(h,s,l){
+  if(!s) { const v=Math.round(l*255); return [v,v,v]; }
+  const f=(p,q,t)=>{ if(t<0)t+=1; if(t>1)t-=1;
+    if(t<1/6)return p+(q-p)*6*t; if(t<1/2)return q; if(t<2/3)return p+(q-p)*(2/3-t)*6; return p; };
+  const q=l<.5?l*(1+s):l+s-l*s, p=2*l-q;
+  return [Math.round(f(p,q,h+1/3)*255),Math.round(f(p,q,h)*255),Math.round(f(p,q,h-1/3)*255)];
+}
+function asCloth(rgb){
+  let [h,s,l]=rgb2hsl(rgb[0],rgb[1],rgb[2]);
+  s=Math.min(.60,Math.max(.16,s*1.2));   // dyed cloth, never a washed-out grey
+  l=Math.min(.33,Math.max(.16,l*0.62));  // dark enough that gilt lettering reads
+  return hsl2rgb(h,s,l);
+}
+function sampleCoverTint(url){
+  return new Promise(resolve=>{
+    if(!url) return resolve(null);
+    const img=new Image();
+    img.crossOrigin='anonymous';
+    const done=setTimeout(()=>resolve(null),9000);
+    img.onerror=()=>{ clearTimeout(done); resolve(null); };
+    img.onload=()=>{
+      clearTimeout(done);
+      try{
+        const n=26, c=document.createElement('canvas');
+        c.width=n; c.height=n;
+        const g=c.getContext('2d',{willReadFrequently:true});
+        g.drawImage(img,0,0,n,n);
+        const d=g.getImageData(0,0,n,n).data;
+        let r=0,gr=0,b=0,k=0;
+        for(let i=0;i<d.length;i+=4){
+          const R=d[i],G=d[i+1],B=d[i+2];
+          if(d[i+3]<128) continue;
+          const mx=Math.max(R,G,B), mn=Math.min(R,G,B);
+          if(mx>236&&mn>222) continue;   // paper
+          if(mx<26) continue;            // print
+          r+=R; gr+=G; b+=B; k++;
+        }
+        resolve(k?asCloth([Math.round(r/k),Math.round(gr/k),Math.round(b/k)]):null);
+      }catch(e){ resolve(null); }        // tainted canvas, no 2d context, etc.
+    };
+    img.src=url;
+  });
+}
+
 /* ---------- spine look ---------- */
 const CLOTHS=[
   ['#6d2320','#8d3a33'],['#1f3a2c','#31543f'],['#22355c','#35507f'],['#6a4a12','#8d6620'],
@@ -698,13 +982,23 @@ const CLOTHS=[
 ];
 function look(b){
   const h=hash((b.title||'')+'|'+(b.author||''));
-  const c=CLOTHS[h%CLOTHS.length];
+  let c=CLOTHS[h%CLOTHS.length];
+  // a volume looked up in the catalogue is bound in the colour of its own cover
+  if(Array.isArray(b.tint)&&b.tint.length===3){
+    const [r,g,bl]=b.tint;
+    const [hh,s,l]=rgb2hsl(r,g,bl);
+    c=['rgb('+r+','+g+','+bl+')','rgb('+hsl2rgb(hh,s,Math.min(.46,l+.09)).join(',')+')'];
+  }
   const pages=Math.max(40,Math.min(1400,+b.pages||260));
   const w=Math.round(15+Math.pow(pages/1400,.62)*34);        // 15–49px
-  const ht=Math.round(120+((h>>7)%34)+Math.min(30,pages/40)); // 120–184px
-  const gilt=(h>>13)%3===0;
-  const bands=(h>>17)%4;
-  return {c1:c[0],c2:c[1],w,h:Math.min(ht,180),gilt,bands,lean:(h>>21)%13===0};
+  // >>> not >>: hash() can exceed 2^31, and a signed shift would read that as
+  // negative — which left well over a third of the shelf with no gilt banding
+  // and spines below the intended floor. Small hashes are unaffected, and the
+  // cloth colour (a plain modulo) never depended on the sign.
+  const ht=Math.round(120+((h>>>7)%34)+Math.min(30,pages/40)); // 120–184px
+  const gilt=(h>>>13)%3===0;
+  const bands=(h>>>17)%4;
+  return {c1:c[0],c2:c[1],w,h:Math.min(ht,180),gilt,bands,lean:(h>>>21)%13===0};
 }
 
 /* ---------- ranks ---------- */
@@ -818,7 +1112,10 @@ function renderLectern(){
     const L=look(b), p=+b.pages||0, at=Math.min(p,+b.page||0);
     const pct=p?Math.round(at/p*100):0;
     return `<div class="rcard">
-      <div class="mini" style="background:linear-gradient(160deg,${L.c2},${L.c1})"></div>
+      ${b.cover
+        ? `<img class="cvimg" src="${esc(b.cover)}" alt="" onclick="openDetail('${b.id}')" style="cursor:pointer"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'mini',style:'background:linear-gradient(160deg,${L.c2},${L.c1})'}))">`
+        : `<div class="mini" style="background:linear-gradient(160deg,${L.c2},${L.c1});cursor:pointer" onclick="openDetail('${b.id}')"></div>`}
       <div class="body">
         <div class="t">${esc(b.title)}</div>
         <div class="a">${esc(b.author||'—')}${b.started?' · begun '+esc(fmtD(b.started)):''}</div>
@@ -894,7 +1191,7 @@ function spineHTML(b){
   return `<div class="spine${L.lean?' lean':''}" data-id="${b.id}" tabindex="0"
       title="${esc(b.title)}${b.author?' — '+esc(b.author):''}${b.pages?' · '+b.pages+'pp':''}${b.finished?' · '+esc(fmtD(b.finished)):''}"
       style="width:${L.w}px;height:${L.h}px;background:linear-gradient(100deg,${L.c1},${L.c2} 46%,${L.c1})"
-      onclick="editEntry('${b.id}')">
+      onclick="openDetail('${b.id}')">
       ${bands}
       <div class="lbl" data-t="${esc(b.title||'')}" data-a="${showA?esc(a):''}"
            style="${L.gilt?'color:#f0d79a':''}"></div>
@@ -940,13 +1237,14 @@ function renderCat(){
   $('catalogue').innerHTML=`<table class="cat"><thead><tr>
       <th>Volume</th><th>Kind</th><th>Leaves</th><th>Finished</th><th>Esteem</th><th></th>
     </tr></thead><tbody>`+D.map(b=>`<tr>
-      <td><div class="ti">${esc(b.title)}</div><div class="au">${esc(b.author||'—')}</div>
+      <td>${b.cover?`<img class="catcv" src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.remove()">`:''}
+        <div class="ti">${esc(b.title)}</div><div class="au">${esc(b.author||'—')}</div>
         ${b.note?`<div class="marg">“${esc(b.note)}”</div>`:''}</td>
       <td class="num">${esc(b.genre||'—')}</td>
       <td class="num">${b.pages?(+b.pages).toLocaleString():'—'}</td>
       <td class="num">${esc(fmtD(b.finished))}</td>
       <td class="stars">${b.rating?'★'.repeat(+b.rating)+'<span style="opacity:.25">'+'★'.repeat(5-+b.rating)+'</span>':'—'}</td>
-      <td><button class="btn sm ghost" onclick="editEntry('${b.id}')">Edit</button></td>
+      <td><button class="btn sm ghost" onclick="openDetail('${b.id}')">Open</button></td>
     </tr>`).join('')+'</tbody></table>';
 }
 
@@ -959,32 +1257,138 @@ let mode='finish', editId=null, rating=0;
 function fillGenres(){ $('fGenre').innerHTML=GENRES.map(g=>`<option>${esc(g)}</option>`).join(''); }
 function drawRate(){ $('fRate').innerHTML=[1,2,3,4,5].map(i=>`<button class="${i<=rating?'on':''}" onclick="rating=${i===rating?0:i};drawRate()">★</button>`).join(''); }
 
-function openSheet(){ $('fErr').textContent=''; $('veil').classList.add('open'); setTimeout(()=>$('fTitle').focus(),60); }
+function openSheet(){
+  $('fErr').textContent=''; $('veil').classList.add('open');
+  // focus whichever field is actually showing — the search box or the title
+  setTimeout(()=>{
+    const searching=$('lookup').style.display!=='none';
+    (searching?$('qInput'):$('fTitle')).focus();
+  },60);
+}
 function closeSheet(){
   $('veil').classList.remove('open');
   $('saveBtn').setAttribute('onclick','saveSheet()'); // undo any finish-flow rebinding
 }
 
+/* ---------- lookup state for the sheet ---------- */
+let found=[];        // the last set of search results
+let picked=null;     // {coverId, cover, blurb, olKey, year, tint} chosen from them
+let searchSeq=0;     // guards against a slow search overwriting a newer one
+
+function setLookup(searching){
+  if(searching) setTimeout(()=>$('qInput').focus(),60);
+  $('lookup').style.display = searching?'':'none';
+  $('manual').style.display = searching?'none':'';
+  $('chosen').style.display = (!searching&&picked&&(picked.cover||picked.blurb))?'':'none';
+  $('backToSearch').style.display = searching?'none':'';
+  $('saveBtn').style.display = searching?'none':'';
+}
+
+async function runSearch(){
+  const q=$('qInput').value.trim();
+  if(!q){ $('qStatus').textContent='What are you looking for?'; return; }
+  const seq=++searchSeq;
+  $('qStatus').className='qstatus';
+  $('qStatus').textContent='Searching the catalogue…';
+  $('qResults').innerHTML='';
+  $('qBtn').disabled=true;
+  try{
+    const res=await searchBooks(q);
+    if(seq!==searchSeq) return;
+    found=res;
+    if(!res.length){
+      $('qStatus').textContent='Nothing found. Try fewer words, or enter it by hand.';
+      return;
+    }
+    $('qStatus').textContent='';
+    $('qResults').innerHTML=res.map((x,i)=>{
+      const cv=coverURL(x.coverId,'M');   // -S is only 37px wide and reads as a smudge
+      const meta=[x.year||'', x.pages?x.pages+'pp':'', x.original||''].filter(Boolean).join(' · ');
+      return `<button class="qres" onclick="pickResult(${i})">
+        ${cv?`<img class="cv" src="${esc(cv)}" alt="" loading="lazy">`:'<div class="cv"></div>'}
+        <div style="min-width:0;flex:1">
+          <div class="qt">${esc(x.title)}</div>
+          <div class="qa">${esc(x.author||'author unrecorded')}</div>
+          ${meta?`<div class="qm">${esc(meta)}</div>`:''}
+        </div></button>`;
+    }).join('');
+  }catch(e){
+    if(seq!==searchSeq) return;
+    $('qStatus').className='qstatus bad';
+    $('qStatus').textContent = (e&&e.name==='AbortError')
+      ? 'The catalogue did not answer in time. You can still enter it by hand.'
+      : 'Could not reach the catalogue. You can still enter it by hand.';
+  }finally{
+    if(seq===searchSeq) $('qBtn').disabled=false;
+  }
+}
+
+async function pickResult(i){
+  const x=found[i]; if(!x) return;
+  picked={
+    olKey:x.key, coverId:x.coverId||null,
+    cover:coverURL(x.coverId,'M'), blurb:'', year:x.year||null, tint:null
+  };
+  // fill the form from the record; every field stays editable
+  $('fTitle').value=x.title;
+  if(x.author) $('fAuthor').value=x.author;
+  if(x.pages) $('fPages').value=x.pages;
+  const kind=kindFromSubjects(x.subjects);
+  if(GENRES.includes(kind)) $('fGenre').value=kind;
+  setLookup(false);
+  drawChosen('Fetching the description…');
+
+  // blurb, a romanised author, and the cover's colour all arrive after; none is required
+  const [blurb,tint,author]=await Promise.all([
+    fetchBlurb(x.key),
+    sampleCoverTint(coverURL(x.coverId,'M')),
+    latinAuthor(x.author,x.authorKey)
+  ]);
+  if(!picked||picked.olKey!==x.key) return;   // the user moved on
+  picked.blurb=blurb; picked.tint=tint;
+  if(author&&author!==x.author&&$('fAuthor').value===x.author) $('fAuthor').value=author;
+  drawChosen();
+}
+
+function drawChosen(pending){
+  if(!picked){ $('chosen').style.display='none'; return; }
+  const body = pending ? `<div class="cb" style="font-style:italic">${esc(pending)}</div>`
+    : (picked.blurb ? `<div class="cb">${esc(picked.blurb)}</div>`
+                    : `<div class="cb" style="font-style:italic">No description in the catalogue.</div>`);
+  $('chosen').innerHTML=`
+    ${picked.cover?`<img class="cv" src="${esc(picked.cover)}" alt="">`:''}
+    <div style="min-width:0;flex:1">
+      <div class="ct">${esc($('fTitle').value||'')}</div>
+      <div class="ca">${esc($('fAuthor').value||'')}${picked.year?' · '+picked.year:''}</div>
+      ${body}
+      <button class="cx" onclick="clearPicked()">Not this one — clear</button>
+    </div>`;
+  $('chosen').style.display='';
+}
+function clearPicked(){ picked=null; $('chosen').style.display='none'; setLookup(true); }
+
 function resetForm(){
-  editId=null; rating=0;
-  ['fTitle','fAuthor','fPages','fNote'].forEach(i=>$(i).value='');
+  editId=null; rating=0; picked=null; found=[]; searchSeq++;
+  ['fTitle','fAuthor','fPages','fNote','qInput'].forEach(i=>$(i).value='');
+  $('qResults').innerHTML=''; $('qStatus').textContent=''; $('qStatus').className='qstatus';
+  $('qBtn').disabled=false; $('chosen').style.display='none';
   $('fGenre').selectedIndex=4; $('fFinished').value=today(); $('fStarted').value='';
   drawRate(); $('delBtn').style.display='none';
 }
 function openFinish(){
   mode='finish'; resetForm();
   $('shTitle').textContent='Inscribe a Volume';
-  $('shLead').textContent='Let it be written, and set upon the shelf.';
+  $('shLead').textContent='Find it in the catalogue, or write it in yourself.';
   $('saveBtn').textContent='Inscribe';
-  showFields(true); openSheet();
+  showFields(true); setLookup(true); openSheet();
 }
 function openStart(){
   mode='start'; resetForm();
   $('shTitle').textContent='Begin a Volume';
-  $('shLead').textContent='Place it upon the lectern.';
+  $('shLead').textContent='Find it in the catalogue, or write it in yourself.';
   $('saveBtn').textContent='Begin';
   $('fStarted').value=today();
-  showFields(false); openSheet();
+  showFields(false); setLookup(true); openSheet();
 }
 function showFields(finished){
   $('wrapFinished').style.display=finished?'':'none';
@@ -993,7 +1397,14 @@ function showFields(finished){
 }
 function editEntry(id){
   const b=S.books.find(x=>x.id===id); if(!b)return;
+  closeDetail();
   mode='edit'; editId=id; rating=+b.rating||0;
+  found=[]; searchSeq++;
+  // an entry already in the record opens on the form, with whatever it was given
+  picked=(b.cover||b.blurb||b.olKey)
+    ? {olKey:b.olKey||'',coverId:b.coverId||null,cover:b.cover||'',blurb:b.blurb||'',year:b.year||null,tint:b.tint||null}
+    : null;
+  $('qInput').value=''; $('qResults').innerHTML=''; $('qStatus').textContent='';
   $('fTitle').value=b.title||''; $('fAuthor').value=b.author||'';
   $('fPages').value=b.pages||''; $('fNote').value=b.note||'';
   $('fGenre').value=GENRES.includes(b.genre)?b.genre:'Other';
@@ -1003,8 +1414,41 @@ function editEntry(id){
   $('shLead').textContent=b.status==='read'?'Correct the record.':'Still open upon the lectern.';
   $('saveBtn').textContent='Save';
   $('delBtn').style.display='';
-  drawRate(); openSheet();
+  drawRate(); setLookup(false); if(picked) drawChosen(); openSheet();
 }
+/* ---------- the volume, taken down off the shelf ---------- */
+function openDetail(id){
+  const b=S.books.find(x=>x.id===id); if(!b)return;
+  const L=look(b);
+  const meta=[
+    b.author?null:null,
+    b.genre||'', b.pages?(+b.pages).toLocaleString()+' leaves':'',
+    b.status==='read'&&b.finished?'Finished '+fmtD(b.finished):'',
+    b.status==='reading'?'Upon the lectern'+(b.pages&&b.page?' · page '+b.page+' of '+b.pages:''):''
+  ].filter(Boolean).join(' &nbsp;·&nbsp; ');
+  $('detailSheet').innerHTML=`
+    <div class="detail">
+      ${b.cover
+        ? `<img class="dcv" src="${esc(b.cover)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'dspine',style:'background:linear-gradient(100deg,${L.c1},${L.c2} 46%,${L.c1})'}))">`
+        : `<div class="dspine" style="background:linear-gradient(100deg,${L.c1},${L.c2} 46%,${L.c1})"></div>`}
+      <div class="dbody">
+        <div class="dt">${esc(b.title)}</div>
+        <div class="da">${esc(b.author||'author unrecorded')}${b.year?' · '+b.year:''}</div>
+        ${b.rating?`<div class="stars" style="margin-top:7px;font-size:14px">${'★'.repeat(+b.rating)}<span style="opacity:.25">${'★'.repeat(5-+b.rating)}</span></div>`:''}
+        <div class="dmeta">${meta}</div>
+      </div>
+    </div>
+    ${b.blurb?`<div class="dblurb">${esc(b.blurb).replace(/\n+/g,'<br><br>')}</div>`:''}
+    ${b.note?`<div class="dnote"><div class="dk">Marginalia</div><div class="dv">“${esc(b.note)}”</div></div>`:''}
+    ${(!b.blurb&&!b.note)?`<p class="lead" style="margin:16px 0 0">No description recorded. You can add one by amending the entry.</p>`:''}
+    <div class="sheetbtns">
+      <button class="btn ghost" style="margin-right:auto" onclick="editEntry('${b.id}')">Amend</button>
+      <button class="btn" onclick="closeDetail()">Close</button>
+    </div>`;
+  $('detailVeil').classList.add('open');
+}
+function closeDetail(){ $('detailVeil').classList.remove('open'); }
+
 function deleteEntry(){
   if(!editId)return;
   const b=S.books.find(x=>x.id===editId);
@@ -1019,7 +1463,11 @@ function saveSheet(){
     title, author:$('fAuthor').value.trim(),
     pages:$('fPages').value?Math.max(1,parseInt($('fPages').value,10)):null,
     genre:$('fGenre').value, note:$('fNote').value.trim(), rating:rating||null,
-    started:$('fStarted').value||null, finished:$('fFinished').value||null
+    started:$('fStarted').value||null, finished:$('fFinished').value||null,
+    // what the catalogue gave us, if anything; null when entered by hand
+    olKey:picked?picked.olKey:null, coverId:picked?picked.coverId:null,
+    cover:picked?picked.cover:null, blurb:picked?picked.blurb:null,
+    year:picked?picked.year:null, tint:picked?picked.tint:null
   };
   if(mode==='edit'){
     const b=S.books.find(x=>x.id===editId);
@@ -1052,9 +1500,15 @@ function setPage(id,v){
 }
 function finishReading(id){
   const b=S.books.find(x=>x.id===id); if(!b)return;
+  closeDetail();
   mode='edit'; editId=id;
   // open the finish sheet prefilled, but as a completion
   rating=0;
+  found=[]; searchSeq++;
+  picked=(b.cover||b.blurb||b.olKey)
+    ? {olKey:b.olKey||'',coverId:b.coverId||null,cover:b.cover||'',blurb:b.blurb||'',year:b.year||null,tint:b.tint||null}
+    : null;
+  $('qInput').value=''; $('qResults').innerHTML=''; $('qStatus').textContent='';
   $('fTitle').value=b.title||''; $('fAuthor').value=b.author||'';
   $('fPages').value=b.pages||''; $('fNote').value='';
   $('fGenre').value=GENRES.includes(b.genre)?b.genre:'Other';
@@ -1064,6 +1518,7 @@ function finishReading(id){
   $('shLead').textContent='Here ends the reading. Set it down for the record.';
   $('saveBtn').textContent='Finish & Shelve';
   $('saveBtn').setAttribute('onclick','completeReading()');
+  setLookup(false); if(picked) drawChosen();
   openSheet();
 }
 function completeReading(){
@@ -1273,9 +1728,12 @@ function doImport(){
 
 /* keyboard */
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){ closeSheet(); closeGoal(); closeRemind(); if($('cele').classList.contains('open')){$('cele').classList.remove('open');} }
-  if(e.key==='Enter'&&$('veil').classList.contains('open')&&e.target.tagName!=='TEXTAREA'){
-    e.preventDefault(); const b=$('saveBtn'); b.click();
+  if(e.key==='Escape'){ closeSheet(); closeGoal(); closeRemind(); closeDetail(); if($('cele').classList.contains('open')){$('cele').classList.remove('open');} }
+  // Enter saves the sheet — but not while the search box has it (that searches),
+  // and not in the marginalia textarea.
+  if(e.key==='Enter'&&$('veil').classList.contains('open')&&e.target.tagName!=='TEXTAREA'
+     && e.target.id!=='qInput' && $('lookup').style.display==='none'){
+    e.preventDefault(); $('saveBtn').click();
   }
   if((e.metaKey||e.ctrlKey)&&e.key==='n'){ e.preventDefault(); openFinish(); }
 });
