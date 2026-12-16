@@ -7,3 +7,5 @@ build/web_mask_1024.png
 .DS_Store
 .shelf-cache.json
 .shelf-read.sqlite3
+armarium-with-covers.json
+backups/

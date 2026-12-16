@@ -363,7 +363,13 @@ def main():
         mark = "✓" if got.get("cover") else ("~" if got else "·")
         if got.get("cover"):
             hits += 1
-        note = got.get("_matched", "no match in the catalogue")
+        # _matched is stripped before the cache is written, so a cached hit has
+        # no match line to report — say so rather than crying "no match".
+        note = got.get("_matched") or (
+            "already matched (cached) — run --refresh to re-look-up"
+            if got.get("cover") or got.get("olKey")
+            else "no match in the catalogue"
+        )
         print(f"  {mark} {b.get('title','')[:34]:36} → {note[:52]}")
 
     for v in cache.values():
